@@ -14,7 +14,15 @@ the PC picks them up.
 > It cannot update itself, and it still keeps settings in AppData rather than
 > beside the binary.
 
-## What it edits
+## Getting started
+
+```bash
+cd app && bun install && bun run tauri dev
+```
+
+## Usage
+
+### What it edits
 
 League keeps its settings in `Config/PersistedSettings.json`: two files' worth
 of `name = value` pairs, one for `Game.cfg` and one for `Input.ini`. This app
@@ -55,7 +63,16 @@ ever stored. If a saved session has expired, sign in to that account by hand
 once with **Stay signed in** checked and re-capture it from the account's menu.
 Saved sessions sit in the app's data folder, next to the profiles.
 
-## Where things live
+## Development
+
+`bun run build:exe` builds a standalone exe without the installer.
+
+`bun run lint` type-checks, checks formatting and runs the tests. The Rust side
+wants `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
+`cargo test`; its tests sit at the bottom of each module and work on temporary
+folders, so they need no League install either.
+
+### Where things live
 
 | Path                                            | What it is                                                                               |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -76,20 +93,7 @@ except `lib/runtime/`, the thin typed wrappers around `invoke` and the plugins.
 and the tests check the catalogue against it — a control pointed at a key League
 does not have fails the build rather than silently doing nothing.
 
-## Running it
-
-```bash
-cd app && bun install && bun run tauri dev
-```
-
-`bun run build:exe` builds a standalone exe without the installer.
-
-`bun run lint` type-checks, checks formatting and runs the tests. The Rust side
-wants `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
-`cargo test`; its tests sit at the bottom of each module and work on temporary
-folders, so they need no League install either.
-
-## Trying a branch on Windows
+### Trying a branch on Windows
 
 To test a change on a real League install before it ships, run the
 `windows test build` workflow from the Actions tab (or
@@ -97,7 +101,7 @@ To test a change on a real League install before it ships, run the
 and attaches it to the run as an artifact for a week. Nothing is published, and
 the exe is unsigned, so SmartScreen asks once before it runs.
 
-## Releasing
+### Releasing
 
 Updates are signed with the project's own key, separate from any Apple or
 Windows signing. Two repository secrets are needed once:
@@ -134,7 +138,7 @@ xattr -dr com.apple.quarantine "/Applications/LoL Config Editor.app"
 Updates installed by the app itself do not go through the browser and never pick
 up that flag, so this only applies to the first install.
 
-## Built with
+### Built with
 
 [Tauri 2](https://tauri.app), React 19, Tailwind v4, and Bun.
 
