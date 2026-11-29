@@ -40,7 +40,7 @@ pub fn save(folder: &Path, name: &str, settings: &serde_json::Value) -> Answer<P
     let body = serde_json::to_string_pretty(settings)
         .map_err(|error| format!("could not turn the settings into JSON: {error}"))?;
 
-    std::fs::write(&path, body).map_err(|error| format!("could not save the profile: {error}"))?;
+    crate::atomic::write_private(&path, body.as_bytes(), "the profile")?;
 
     Ok(describe(&path))
 }

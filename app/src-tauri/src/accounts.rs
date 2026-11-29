@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::config::Answer;
+use crate::vault::Vault;
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -88,8 +89,7 @@ pub fn save(folder: &Path, store: &Store) -> Answer<()> {
         .map_err(|error| format!("could not make the accounts folder: {error}"))?;
     let body = serde_json::to_string_pretty(store)
         .map_err(|error| format!("could not write the accounts: {error}"))?;
-    std::fs::write(store_file(folder), body)
-        .map_err(|error| format!("could not save the accounts: {error}"))
+    crate::atomic::write_private(&store_file(folder), body.as_bytes(), "the accounts")
 }
 
 pub fn snapshot_path(folder: &Path, id: &str) -> Answer<PathBuf> {
@@ -98,21 +98,26 @@ pub fn snapshot_path(folder: &Path, id: &str) -> Answer<PathBuf> {
         .join("RiotGamesPrivateSettings.yaml"))
 }
 
-/// Keeps a copy of a session body for the account, readable only by this user.
-pub fn write_snapshot(folder: &Path, id: &str, body: &str) -> Answer<()> {
+/// Keeps a copy of a session body for the account, sealed when the system
+/// keychain is there and in any case readable only by this user.
+pub fn write_snapshot(folder: &Path, vault: &Vault, id: &str, body: &str) -> Answer<()> {
     let path = snapshot_path(folder, id)?;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
             .map_err(|error| format!("could not make the account folder: {error}"))?;
     }
-    std::fs::write(&path, body).map_err(|error| format!("could not save the session: {error}"))?;
+    crate::atomic::write_private(&path, &vault.seal(body)?, "the session")
+}
 
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+/// The saved session body, or `None` when the account has none yet.
+pub fn read_snapshot(folder: &Path, vault: &Vault, id: &str) -> Answer<Option<String>> {
+    let path = snapshot_path(folder, id)?;
+    if !path.is_file() {
+        return Ok(None);
     }
-    Ok(())
+    let bytes = std::fs::read(&path)
+        .map_err(|error| format!("could not read the saved session: {error}"))?;
+    vault.open(&bytes).map(Some)
 }
 
 fn remove_snapshot(folder: &Path, id: &str) -> Answer<()> {
@@ -252,7 +257,7 @@ mod tests {
             },
         )
         .unwrap();
-        write_snapshot(folder.path(), "a1", "ssid: x").unwrap();
+        write_snapshot(folder.path(), &Vault::unsealed(), "a1", "ssid: x").unwrap();
 
         delete(folder.path(), "a1").unwrap();
 
@@ -270,12 +275,32 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let folder = tempfile::tempdir().unwrap();
-        write_snapshot(folder.path(), "a1", "ssid: x").unwrap();
+        write_snapshot(folder.path(), &Vault::unsealed(), "a1", "ssid: x").unwrap();
 
         let mode = std::fs::metadata(snapshot_path(folder.path(), "a1").unwrap())
             .unwrap()
             .permissions()
             .mode();
         assert_eq!(mode & 0o777, 0o600);
+    }
+
+    #[test]
+    fn a_snapshot_reads_back_and_a_missing_one_is_none() {
+        let folder = tempfile::tempdir().unwrap();
+        let store: std::sync::Arc<keyring_core::CredentialStore> =
+            keyring_core::mock::Store::new().unwrap();
+        let vault = Vault::sealed_with(&store);
+
+        assert_eq!(read_snapshot(folder.path(), &vault, "a1").unwrap(), None);
+        write_snapshot(folder.path(), &vault, "a1", "ssid: x").unwrap();
+
+        let stored = std::fs::read(snapshot_path(folder.path(), "a1").unwrap()).unwrap();
+        assert!(!String::from_utf8_lossy(&stored).contains("ssid"));
+        assert_eq!(
+            read_snapshot(folder.path(), &vault, "a1")
+                .unwrap()
+                .as_deref(),
+            Some("ssid: x")
+        );
     }
 }

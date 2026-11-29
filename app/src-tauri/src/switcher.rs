@@ -8,6 +8,7 @@ use tauri::{AppHandle, Emitter};
 use crate::accounts::{self, Account};
 use crate::config::Answer;
 use crate::riot;
+use crate::vault::Vault;
 
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -35,7 +36,12 @@ fn current_session() -> Answer<String> {
 
 /// Saves whoever is signed in to the Riot Client. With `target`, refreshes that
 /// account's session instead, and refuses if someone else is signed in.
-pub async fn capture(folder: &Path, target: Option<&str>, label: &str) -> Answer<Account> {
+pub async fn capture(
+    folder: &Path,
+    vault: &Vault,
+    target: Option<&str>,
+    label: &str,
+) -> Answer<Account> {
     if riot::signed_in().await != Some(true) {
         return Err("sign in to the Riot Client first, with \"Stay signed in\" checked".into());
     }
@@ -77,7 +83,7 @@ pub async fn capture(folder: &Path, target: Option<&str>, label: &str) -> Answer
         }
     };
 
-    accounts::write_snapshot(folder, &id, &body)?;
+    accounts::write_snapshot(folder, vault, &id, &body)?;
 
     let account = store.find_mut(&id)?;
     if !label.trim().is_empty() {
@@ -95,7 +101,7 @@ pub async fn capture(folder: &Path, target: Option<&str>, label: &str) -> Answer
 
 /// Riot rotates session cookies while signed in, so the outgoing account's
 /// snapshot is refreshed before it is replaced. Best effort.
-async fn keep_outgoing(folder: &Path) {
+async fn keep_outgoing(folder: &Path, vault: &Vault) {
     if riot::signed_in().await != Some(true) {
         return;
     }
@@ -106,29 +112,29 @@ async fn keep_outgoing(folder: &Path) {
         return;
     };
     if let Some(account) = store.by_riot_id(&riot_id) {
-        let _ = accounts::write_snapshot(folder, &account.id, &body);
+        let _ = accounts::write_snapshot(folder, vault, &account.id, &body);
     }
 }
 
-pub async fn switch(app: &AppHandle, folder: &Path, id: &str) -> Answer<Switched> {
+pub async fn switch(app: &AppHandle, folder: &Path, vault: &Vault, id: &str) -> Answer<Switched> {
     let store = accounts::load(folder)?;
     let target = store.find(id)?.clone();
     let launch_league = store.launch_league;
 
     progress(app, "Saving the current session");
-    keep_outgoing(folder).await;
+    keep_outgoing(folder, vault).await;
 
     progress(app, "Closing Riot Client and League");
     riot::close_all().await?;
 
-    let snapshot = accounts::snapshot_path(folder, id)?;
+    let snapshot = accounts::read_snapshot(folder, vault, id)?;
     let session = riot::session_file()?;
-    if snapshot.is_file() {
+    if let Some(body) = snapshot {
         if let Some(parent) = session.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|error| format!("could not reach the Riot Client data folder: {error}"))?;
         }
-        std::fs::copy(&snapshot, &session)
+        std::fs::write(&session, body)
             .map_err(|error| format!("could not restore the saved session: {error}"))?;
     } else {
         let _ = std::fs::remove_file(&session);
@@ -151,7 +157,7 @@ pub async fn switch(app: &AppHandle, folder: &Path, id: &str) -> Answer<Switched
     let identity = riot::identity().await;
     let mut store = accounts::load(folder)?;
     if let Ok(body) = current_session() {
-        let _ = accounts::write_snapshot(folder, id, &body);
+        let _ = accounts::write_snapshot(folder, vault, id, &body);
     }
     let account = store.find_mut(id)?;
     account.riot_id = identity.riot_id.or(account.riot_id.take());

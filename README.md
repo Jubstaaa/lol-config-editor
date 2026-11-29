@@ -61,7 +61,15 @@ session; picking the account later closes Riot and League, restores the session
 and restarts the client (and League, if you tick the option). No password is
 ever stored. If a saved session has expired, sign in to that account by hand
 once with **Stay signed in** checked and re-capture it from the account's menu.
-Saved sessions sit in the app's data folder, next to the profiles.
+Saved sessions sit in the app's data folder, next to the profiles. Each one is
+a bearer credential, so it is encrypted (ChaCha20-Poly1305) with a random key that
+lives only in the operating system's keychain, and the file is readable by your
+user alone. Where no keychain is available the file is stored unencrypted with the
+same permissions. Sessions saved by earlier versions are read as they are and
+sealed the next time that account is captured or switched to. The one place a
+session is plain text is Riot's own `RiotGamesPrivateSettings.yaml`, where the
+app restores it when you switch. Settings, profiles and account files are
+replaced atomically: written to a temporary file beside the target, then renamed.
 
 ## Development
 
@@ -84,9 +92,11 @@ folders, so they need no League install either.
 | `app/src-tauri/src/discovery.rs`                | finding League's folder from Riot's own install record                                         |
 | `app/src-tauri/src/config.rs`                   | reading, writing and locking the settings file                                                 |
 | `app/src-tauri/src/profiles.rs`                 | named copies, kept in the app's own folder                                                     |
-| `app/src-tauri/src/riot.rs`                     | the Riot Client: session file, closing/launching, local API                                    |
+| `app/src-tauri/src/riot/`                       | the Riot Client: `paths` (session file), `process` (closing), `lcu` (local API), launching     |
 | `app/src-tauri/src/game.rs`                     | the running match: detecting it, and applying mid-match with a reconnect                       |
 | `app/src-tauri/src/accounts.rs` / `switcher.rs` | saved accounts and their sessions, capture and switch                                          |
+| `app/src-tauri/src/vault.rs`                    | sealing saved sessions with a key from the system keychain                                     |
+| `app/src-tauri/src/atomic.rs`                   | replacing a file through a temporary file and a rename                                         |
 
 The split is deliberate: CI has no League install, so everything that can be
 tested without one lives in `app/src/lib/` and never imports a Tauri command —
