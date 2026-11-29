@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { Guard } from '../../hooks/use-busy-guard'
 
 import AccountDialog from './account-dialog'
-import { accountDetail, accountName } from './accounts'
+import AccountList from './account-list'
+import { accountName } from './accounts'
 import { useAccounts } from './use-accounts'
 
 interface AccountSwitcherProps {
@@ -61,50 +62,16 @@ export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
 
             {open ? (
                 <div className="absolute right-0 z-40 mt-1 w-72 border border-gold-600/50 bg-ink-800 shadow-lg">
-                    {accounts.length === 0 ? (
-                        <p className="px-3 py-3 text-[11px] text-gold-500">
-                            No saved accounts yet.
-                        </p>
-                    ) : (
-                        <ul className="max-h-80 divide-y divide-gold-600/15 overflow-y-auto">
-                            {accounts.map(account => (
-                                <li
-                                    className="flex items-center"
-                                    key={account.id}>
-                                    <button
-                                        className="min-w-0 flex-1 px-3 py-2 text-left hover:bg-ink-700/60 disabled:opacity-50"
-                                        disabled={busy}
-                                        onClick={() => {
-                                            switchTo(account)
-                                        }}
-                                        type="button">
-                                        <span
-                                            className={`block truncate ${
-                                                account.id === activeId
-                                                    ? 'text-gold-400'
-                                                    : 'text-gold-300/85'
-                                            }`}>
-                                            {accountName(account)}
-                                        </span>
-                                        <span className="block truncate text-[11px] text-gold-500">
-                                            {accountDetail(account)}
-                                        </span>
-                                    </button>
-                                    <button
-                                        aria-label={`Edit ${accountName(account)}`}
-                                        className="px-3 py-2 text-gold-500 hover:text-gold-300 disabled:opacity-50"
-                                        disabled={busy}
-                                        onClick={() => {
-                                            setOpen(false)
-                                            setDialog({ account })
-                                        }}
-                                        type="button">
-                                        ✎
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
+                    <AccountList
+                        accounts={accounts}
+                        activeId={activeId}
+                        busy={busy}
+                        onEdit={account => {
+                            setOpen(false)
+                            setDialog({ account })
+                        }}
+                        onSwitch={switchTo}
+                    />
 
                     <div className="space-y-2 border-t border-gold-600/25 p-3">
                         <button

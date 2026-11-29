@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Account, AccountEdit } from '../../lib/runtime/core.types'
 
 import Modal from '../../components/modal'
+import AccountActions from './account-actions'
 import { accountName } from './accounts'
 
 interface AccountDialogProps {
@@ -29,19 +30,10 @@ export default function AccountDialog({
 }: AccountDialogProps) {
     const [label, setLabel] = useState(account?.label ?? '')
     const [region, setRegion] = useState(account?.region ?? '')
-    const [confirmDelete, setConfirmDelete] = useState(false)
 
     const handleSubmit = () => {
-        if (!account) {
-            onCapture(label)
-            return
-        }
-
-        onSave({
-            id: account.id,
-            label,
-            region: region || null,
-        })
+        if (account) onSave({ id: account.id, label, region: region || null })
+        else onCapture(label)
     }
 
     return (
@@ -102,39 +94,12 @@ export default function AccountDialog({
                 ) : null}
 
                 {account ? (
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            className="border border-gold-600/40 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400 disabled:opacity-50"
-                            disabled={busy}
-                            onClick={() => {
-                                onRecapture(account.id)
-                            }}
-                            title="Save the Riot Client session again — sign in to this account first"
-                            type="button">
-                            Re-capture session
-                        </button>
-                        {confirmDelete ? (
-                            <button
-                                className="border border-danger-400/60 px-3 py-1.5 text-xs text-danger-400 hover:bg-danger-400/10 disabled:opacity-50"
-                                disabled={busy}
-                                onClick={() => {
-                                    onDelete(account.id)
-                                }}
-                                type="button">
-                                Really delete?
-                            </button>
-                        ) : (
-                            <button
-                                className="border border-gold-600/30 px-3 py-1.5 text-xs text-gold-500 hover:border-danger-400/60 hover:text-danger-400 disabled:opacity-50"
-                                disabled={busy}
-                                onClick={() => {
-                                    setConfirmDelete(true)
-                                }}
-                                type="button">
-                                Delete
-                            </button>
-                        )}
-                    </div>
+                    <AccountActions
+                        account={account}
+                        busy={busy}
+                        onDelete={onDelete}
+                        onRecapture={onRecapture}
+                    />
                 ) : null}
 
                 <div className="flex justify-end gap-2 pt-1">
