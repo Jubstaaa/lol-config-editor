@@ -46,7 +46,8 @@ pub fn write(path: &Path, settings: &serde_json::Value) -> Answer<bool> {
     let body = serde_json::to_string_pretty(settings)
         .map_err(|error| format!("could not turn the settings into JSON: {error}"))?;
 
-    let written = std::fs::write(path, body)
+    let written = std::fs::metadata(path)
+        .and_then(|data| crate::atomic::write(path, body.as_bytes(), Some(data.permissions())))
         .map_err(|error| format!("could not write {}: {error}", path.display()));
 
     if locked {
@@ -95,6 +96,23 @@ mod tests {
 
         set_locked(&path, false).unwrap();
         assert!(!is_locked(&path).unwrap());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn writing_keeps_the_files_permissions_and_leaves_nothing_behind() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let folder = tempfile::tempdir().unwrap();
+        let path = settings_file(&folder);
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let settings = read(&path).unwrap();
+
+        write(&path, &settings).unwrap();
+
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o644);
+        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
     }
 
     #[test]

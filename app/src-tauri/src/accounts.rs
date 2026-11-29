@@ -88,8 +88,7 @@ pub fn save(folder: &Path, store: &Store) -> Answer<()> {
         .map_err(|error| format!("could not make the accounts folder: {error}"))?;
     let body = serde_json::to_string_pretty(store)
         .map_err(|error| format!("could not write the accounts: {error}"))?;
-    std::fs::write(store_file(folder), body)
-        .map_err(|error| format!("could not save the accounts: {error}"))
+    crate::atomic::write_private(&store_file(folder), body.as_bytes(), "the accounts")
 }
 
 pub fn snapshot_path(folder: &Path, id: &str) -> Answer<PathBuf> {

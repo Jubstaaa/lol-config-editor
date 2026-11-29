@@ -1,4 +1,5 @@
 mod accounts;
+mod atomic;
 mod config;
 mod discovery;
 mod game;
@@ -45,8 +46,7 @@ fn remember(app: &AppHandle, path: &Path) -> Answer<()> {
     }
 
     let body = serde_json::json!({ "configPath": path.to_string_lossy() });
-    std::fs::write(&file, body.to_string())
-        .map_err(|error| format!("could not remember that folder: {error}"))
+    atomic::write_private(&file, body.to_string().as_bytes(), "that folder")
 }
 
 fn recall(app: &AppHandle) -> Option<PathBuf> {
