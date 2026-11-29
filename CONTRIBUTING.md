@@ -28,7 +28,7 @@ file does what.
 Run the same checks CI runs:
 
 ```bash
-cd app && bun run lint
+cd app && bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise
 cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 

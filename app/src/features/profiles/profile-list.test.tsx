@@ -8,12 +8,12 @@ afterEach(cleanup)
 
 describe('deleting a profile', () => {
     const renderList = () => {
-        const handlers = { onLoad: vi.fn(), onDelete: vi.fn() }
+        const handlers = { onDelete: vi.fn(), onLoad: vi.fn() }
         render(
             <ProfileList
+                active=""
                 busy={false}
                 profiles={[{ name: 'ranked', path: '/p/ranked.json' }]}
-                active=''
                 {...handlers}
             />
         )
@@ -23,13 +23,19 @@ describe('deleting a profile', () => {
 
     it('asks in a dialog that starts on Cancel', () => {
         renderList()
-        expect(screen.getByRole('dialog', { name: /delete the profile ranked/i })).toBeTruthy()
-        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }))
+        expect(
+            screen.getByRole('dialog', { name: /delete the profile ranked/i })
+        ).toBeTruthy()
+        expect(document.activeElement).toBe(
+            screen.getByRole('button', { name: 'Cancel' })
+        )
     })
 
     it('keeps the profile when Escape is pressed', () => {
         const { onDelete } = renderList()
-        fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+        fireEvent.keyDown(document.activeElement ?? document.body, {
+            key: 'Escape',
+        })
         expect(screen.queryByRole('dialog')).toBeNull()
         expect(onDelete).not.toHaveBeenCalled()
     })

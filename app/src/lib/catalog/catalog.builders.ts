@@ -1,15 +1,35 @@
-import type { Choice, Control, FieldDef } from './catalog.types'
 import type { SettingRef } from '../settings/settings.types'
+import type { Choice, Control, FieldDef } from './catalog.types'
 
-export const game = (section: string, key: string): SettingRef => ({ file: 'Game.cfg', section, key })
+export const game = (section: string, key: string): SettingRef => ({
+    file: 'Game.cfg',
+    key,
+    section,
+})
 
-export const event = (key: string): SettingRef => ({ file: 'Input.ini', section: 'GameEvents', key })
+export const event = (key: string): SettingRef => ({
+    file: 'Input.ini',
+    key,
+    section: 'GameEvents',
+})
 
-export const hudEvent = (key: string): SettingRef => ({ file: 'Input.ini', section: 'HUDEvents', key })
+export const hudEvent = (key: string): SettingRef => ({
+    file: 'Input.ini',
+    key,
+    section: 'HUDEvents',
+})
 
-export const shopEvent = (key: string): SettingRef => ({ file: 'Input.ini', section: 'ShopEvents', key })
+export const shopEvent = (key: string): SettingRef => ({
+    file: 'Input.ini',
+    key,
+    section: 'ShopEvents',
+})
 
-export const quickbind = (key: string): SettingRef => ({ file: 'Input.ini', section: 'Quickbinds', key })
+export const quickbind = (key: string): SettingRef => ({
+    file: 'Input.ini',
+    key,
+    section: 'Quickbinds',
+})
 
 interface Extras {
     hint?: string
@@ -23,10 +43,10 @@ const field = (
     fallback: string,
     extras: Extras = {}
 ): FieldDef => ({
-    ref,
-    label,
     control,
     fallback,
+    label,
+    ref,
     ...extras,
 })
 
@@ -35,19 +55,42 @@ export const toggle = (
     label: string,
     fallback = '1',
     extras: Extras & { invert?: boolean } = {}
-) => field(ref, label, { kind: 'toggle', invert: extras.invert }, fallback, extras)
+) =>
+    field(
+        ref,
+        label,
+        { invert: extras.invert, kind: 'toggle' },
+        fallback,
+        extras
+    )
 
-/** A 0–1 float League stores with four decimals, shown as a whole percentage. */
-export const percent = (ref: SettingRef, label: string, fallback = '0.5000', extras: Extras = {}) =>
-    field(ref, label, { kind: 'slider', min: 0, max: 100, step: 1, scale: 100, unit: '%' }, fallback, {
-        wide: true,
-        ...extras,
-    })
+export const percent = (
+    ref: SettingRef,
+    label: string,
+    fallback = '0.5000',
+    extras: Extras = {}
+) =>
+    field(
+        ref,
+        label,
+        { kind: 'slider', max: 100, min: 0, scale: 100, step: 1, unit: '%' },
+        fallback,
+        {
+            wide: true,
+            ...extras,
+        }
+    )
 
 export const slider = (
     ref: SettingRef,
     label: string,
-    bounds: { min: number; max: number; step?: number; scale?: number; unit?: string },
+    bounds: {
+        max: number
+        min: number
+        scale?: number
+        step?: number
+        unit?: string
+    },
     fallback: string,
     extras: Extras = {}
 ) =>
@@ -56,10 +99,10 @@ export const slider = (
         label,
         {
             kind: 'slider',
-            min: bounds.min,
             max: bounds.max,
-            step: bounds.step ?? 1,
+            min: bounds.min,
             scale: bounds.scale ?? 1,
+            step: bounds.step ?? 1,
             unit: bounds.unit,
         },
         fallback,
@@ -74,5 +117,9 @@ export const choice = (
     extras: Extras = {}
 ) => field(ref, label, { kind: 'choice', options }, fallback, extras)
 
-export const keybind = (ref: SettingRef, label: string, slot = 0, extras: Extras = {}) =>
-    field(ref, label, { kind: 'keybind', slot }, '', extras)
+export const keybind = (
+    ref: SettingRef,
+    label: string,
+    slot = 0,
+    extras: Extras = {}
+) => field(ref, label, { kind: 'keybind', slot }, '', extras)

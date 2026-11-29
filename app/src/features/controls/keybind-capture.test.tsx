@@ -7,8 +7,8 @@ import KeybindCapture from './keybind-capture'
 afterEach(cleanup)
 
 const renderCapture = () => {
-    const handlers = { onBind: vi.fn(), onUnbind: vi.fn(), onCancel: vi.fn() }
-    render(<KeybindCapture label='Cast spell 1' {...handlers} />)
+    const handlers = { onBind: vi.fn(), onCancel: vi.fn(), onUnbind: vi.fn() }
+    render(<KeybindCapture label="Cast spell 1" {...handlers} />)
     return handlers
 }
 
@@ -21,10 +21,9 @@ const click = (element: HTMLElement) => {
 describe('the keybind capture', () => {
     it('is a dialog named after the setting being bound', () => {
         renderCapture()
-        expect(screen.getByRole('dialog', { name: /press a key to bind/i })).toHaveProperty(
-            'textContent',
-            expect.stringContaining('Cast spell 1')
-        )
+        expect(
+            screen.getByRole('dialog', { name: /press a key to bind/i })
+        ).toHaveProperty('textContent', expect.stringContaining('Cast spell 1'))
     })
 
     it('records a key press as the binding', () => {

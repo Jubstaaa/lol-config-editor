@@ -6,36 +6,37 @@ export interface Choice {
 }
 
 export type Control =
-    /** A checkbox. `invert` is for settings League stores the other way round. */
-    | { kind: 'toggle'; invert?: boolean }
-    /** A slider. `scale` turns League's 0–1 floats into whole percentages. */
-    | { kind: 'slider'; min: number; max: number; step: number; scale: number; unit?: string }
+    | { invert?: boolean | undefined; kind: 'toggle' }
     | { kind: 'choice'; options: Choice[] }
     | { kind: 'keybind'; slot: number }
+    | {
+          kind: 'slider'
+          max: number
+          min: number
+          scale: number
+          step: number
+          unit?: string | undefined
+      }
 
 export interface FieldDef {
-    ref: SettingRef
-    label: string
-    hint?: string
     control: Control
-    /**
-     * What League itself uses when it has never written the key. League only
-     * persists settings that differ from its defaults, so most keys are absent
-     * from a fresh config and this is what the control shows.
-     */
+
     fallback: string
-    /** Take the full width of the group instead of one column. */
+    hint?: string
+    label: string
+    ref: SettingRef
+
     wide?: boolean
 }
 
 export interface GroupDef {
-    label: string
-    hint?: string
     fields: FieldDef[]
+    hint?: string
+    label: string
 }
 
 export interface TabDef {
+    groups: GroupDef[]
     id: string
     label: string
-    groups: GroupDef[]
 }
