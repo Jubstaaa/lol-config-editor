@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import type { PersistedSettings } from '../settings/settings.types'
+
+import fixture from '../../../test/fixtures/persisted-settings.fixture.json'
+import { allSettings } from '../settings/settings'
 import {
     chordsEqual,
     findConflicts,
@@ -10,17 +14,15 @@ import {
     slotOf,
     withSlot,
 } from './keybind'
-import { allSettings } from '../settings/settings'
-
-import fixture from '../settings/persisted-settings.fixture.json'
-
-import type { PersistedSettings } from '../settings/settings.types'
 
 const config = fixture as PersistedSettings
 
 describe('parseBinding', () => {
     it('splits the two slots and their held keys', () => {
-        expect(parseBinding('[Ctrl][Button 1],[<Unbound>]')).toEqual([['Ctrl', 'Button 1'], ['<Unbound>']])
+        expect(parseBinding('[Ctrl][Button 1],[<Unbound>]')).toEqual([
+            ['Ctrl', 'Button 1'],
+            ['<Unbound>'],
+        ])
         expect(parseBinding('[q]')).toEqual([['q']])
         expect(parseBinding('')).toEqual([])
     })
@@ -33,7 +35,9 @@ describe('parseBinding', () => {
     })
 
     it('keeps a trailing empty slot', () => {
-        expect(formatBinding(parseBinding('[Alt][Button 1],'))).toBe('[Alt][Button 1],')
+        expect(formatBinding(parseBinding('[Alt][Button 1],'))).toBe(
+            '[Alt][Button 1],'
+        )
     })
 })
 
@@ -47,11 +51,11 @@ describe('isUnbound', () => {
 
 describe('chordsEqual', () => {
     it('does not confuse a key with the same key under a modifier', () => {
-        // The first version cleared conflicts with a substring replace, so
-        // binding [Button 1] corrupted the existing [Ctrl][Button 1].
         expect(chordsEqual(['Button 1'], ['Ctrl', 'Button 1'])).toBe(false)
         expect(chordsEqual(['Ctrl', 'Button 1'], ['Button 1'])).toBe(false)
-        expect(chordsEqual(['Ctrl', 'Button 1'], ['Ctrl', 'Button 1'])).toBe(true)
+        expect(chordsEqual(['Ctrl', 'Button 1'], ['Ctrl', 'Button 1'])).toBe(
+            true
+        )
     })
 
     it('is order sensitive', () => {
@@ -72,9 +76,12 @@ describe('withSlot', () => {
 })
 
 describe('findConflicts', () => {
-    const exclude = { file: 'Input.ini', section: 'GameEvents', key: 'evtNothing' }
+    const exclude = {
+        file: 'Input.ini',
+        key: 'evtNothing',
+        section: 'GameEvents',
+    }
 
-    /** Three actions on Q, one of them under Ctrl, plus a non-keybind lookalike. */
     const crowded: PersistedSettings = {
         files: [
             {
@@ -85,25 +92,36 @@ describe('findConflicts', () => {
                         settings: [
                             { name: 'evtCastSpell1', value: '[q]' },
                             { name: 'evtNormalCastSpell1', value: '[e],[q]' },
-                            { name: 'evtSmartCastSpell1', value: '[q],[<Unbound>]' },
-                            { name: 'evtChampMasteryDisplay', value: '[Ctrl][q]' },
+                            {
+                                name: 'evtSmartCastSpell1',
+                                value: '[q],[<Unbound>]',
+                            },
+                            {
+                                name: 'evtChampMasteryDisplay',
+                                value: '[Ctrl][q]',
+                            },
                         ],
                     },
                 ],
             },
             {
                 name: 'Game.cfg',
-                sections: [{ name: 'HUD', settings: [{ name: 'GlobalScale', value: '[q]' }] }],
+                sections: [
+                    {
+                        name: 'HUD',
+                        settings: [{ name: 'GlobalScale', value: '[q]' }],
+                    },
+                ],
             },
         ],
     }
 
     it('finds every slot holding the key, not just the first', () => {
-        // The first version cleared conflicts with a single String.replace,
-        // which stopped at the first match and left the rest bound.
         const found = findConflicts(crowded, ['q'], exclude)
 
-        expect(found.map(item => `${item.ref.key}#${item.slot}`).sort()).toEqual([
+        expect(
+            found.map(item => `${item.ref.key}#${item.slot}`).sort()
+        ).toEqual([
             'evtCastSpell1#0',
             'evtNormalCastSpell1#1',
             'evtSmartCastSpell1#0',
@@ -111,19 +129,24 @@ describe('findConflicts', () => {
     })
 
     it('does not report a modified chord as a plain key', () => {
-        // [Ctrl][q] is a different key from [q] and must survive untouched.
         expect(
-            findConflicts(crowded, ['q'], exclude).some(item => item.ref.key === 'evtChampMasteryDisplay')
+            findConflicts(crowded, ['q'], exclude).some(
+                item => item.ref.key === 'evtChampMasteryDisplay'
+            )
         ).toBe(false)
-        expect(findConflicts(crowded, ['Ctrl', 'q'], exclude).map(item => item.ref.key)).toEqual([
-            'evtChampMasteryDisplay',
-        ])
+        expect(
+            findConflicts(crowded, ['Ctrl', 'q'], exclude).map(
+                item => item.ref.key
+            )
+        ).toEqual(['evtChampMasteryDisplay'])
     })
 
     it('ignores settings that are not keybinds', () => {
-        expect(findConflicts(crowded, ['q'], exclude).some(item => item.ref.key === 'GlobalScale')).toBe(
-            false
-        )
+        expect(
+            findConflicts(crowded, ['q'], exclude).some(
+                item => item.ref.key === 'GlobalScale'
+            )
+        ).toBe(false)
     })
 
     it('reports nothing for an unbound chord', () => {
@@ -132,11 +155,17 @@ describe('findConflicts', () => {
     })
 
     it('never reports the setting being edited', () => {
-        const self = { file: 'Input.ini', section: 'GameEvents', key: 'evtCastSpell1' }
+        const self = {
+            file: 'Input.ini',
+            key: 'evtCastSpell1',
+            section: 'GameEvents',
+        }
 
-        expect(findConflicts(crowded, ['q'], self).some(found => found.ref.key === 'evtCastSpell1')).toBe(
-            false
-        )
+        expect(
+            findConflicts(crowded, ['q'], self).some(
+                found => found.ref.key === 'evtCastSpell1'
+            )
+        ).toBe(false)
     })
 
     it('finds no conflict anywhere in a config League wrote itself', () => {
@@ -151,7 +180,9 @@ describe('findConflicts', () => {
 
 describe('labelOfBinding', () => {
     it('reads both slots and drops the unbound one', () => {
-        expect(labelOfBinding('[Ctrl][Button 1],[<Unbound>]')).toBe('Ctrl + Button 1')
+        expect(labelOfBinding('[Ctrl][Button 1],[<Unbound>]')).toBe(
+            'Ctrl + Button 1'
+        )
         expect(labelOfBinding('[a],[x]')).toBe('A | X')
         expect(labelOfBinding('')).toBe('')
     })

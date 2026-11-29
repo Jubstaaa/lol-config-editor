@@ -75,31 +75,33 @@ replaced atomically: written to a temporary file beside the target, then renamed
 
 `bun run build:exe` builds a standalone exe without the installer.
 
-`bun run lint` type-checks, checks formatting and runs the tests. The Rust side
+The front end runs the shared `@jubstaa/config` checks: `bun run format:check`,
+`lint` (ESLint), `typecheck`, `test`, `knip`, `jscpd` and `depcruise`. The Rust side
 wants `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
 `cargo test`; its tests sit at the bottom of each module and work on temporary
 folders, so they need no League install either.
 
 ### Where things live
 
-| Path                                            | What it is                                                                                 |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `app/src/lib/`                                  | the settings model: read, upsert, keybind parsing, the catalogue. Pure, and fully tested   |
-| `app/src/features/`                             | the editor — controls, hotkey tables, profiles, accounts, the match dialog                 |
-| `app/src/components/`                           | UI shared by several features: the modal every dialog is built on                          |
-| `app/src-tauri/src/discovery.rs`                | finding League's folder from Riot's own install record                                     |
-| `app/src-tauri/src/config.rs`                   | reading, writing and locking the settings file                                             |
-| `app/src-tauri/src/profiles.rs`                 | named copies, kept in the app's own folder                                                 |
-| `app/src-tauri/src/riot/`                       | the Riot Client: `paths` (session file), `process` (closing), `lcu` (local API), launching |
-| `app/src-tauri/src/game.rs`                     | the running match: detecting it, and applying mid-match with a reconnect                   |
-| `app/src-tauri/src/accounts.rs` / `switcher.rs` | saved accounts and their sessions, capture and switch                                      |
-| `app/src-tauri/src/vault.rs`                    | sealing saved sessions with a key from the system keychain                                 |
-| `app/src-tauri/src/atomic.rs`                   | replacing a file through a temporary file and a rename                                     |
+| Path                                            | What it is                                                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `app/src/lib/`                                  | the settings model: read, upsert, keybind parsing, the catalogue. Pure, and fully tested       |
+| `app/src/features/`                             | the editor — controls, hotkey tables, profiles, accounts, the match dialog                     |
+| `app/src/hooks/`                                | the editor session split into hooks: busy guard, settings file, profiles, match apply, updates |
+| `app/src/components/`                           | UI shared by several features: the modal every dialog is built on                              |
+| `app/src-tauri/src/discovery.rs`                | finding League's folder from Riot's own install record                                         |
+| `app/src-tauri/src/config.rs`                   | reading, writing and locking the settings file                                                 |
+| `app/src-tauri/src/profiles.rs`                 | named copies, kept in the app's own folder                                                     |
+| `app/src-tauri/src/riot/`                       | the Riot Client: `paths` (session file), `process` (closing), `lcu` (local API), launching     |
+| `app/src-tauri/src/game.rs`                     | the running match: detecting it, and applying mid-match with a reconnect                       |
+| `app/src-tauri/src/accounts.rs` / `switcher.rs` | saved accounts and their sessions, capture and switch                                          |
+| `app/src-tauri/src/vault.rs`                    | sealing saved sessions with a key from the system keychain                                     |
+| `app/src-tauri/src/atomic.rs`                   | replacing a file through a temporary file and a rename                                         |
 
 The split is deliberate: CI has no League install, so everything that can be
 tested without one lives in `app/src/lib/` and never imports a Tauri command —
 except `lib/runtime/`, the thin typed wrappers around `invoke` and the plugins.
-`app/src/lib/settings/persisted-settings.fixture.json` is a real config the game wrote,
+`app/test/fixtures/persisted-settings.fixture.json` is a real config the game wrote,
 and the tests check the catalogue against it — a control pointed at a key League
 does not have fails the build rather than silently doing nothing.
 

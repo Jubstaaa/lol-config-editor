@@ -1,29 +1,15 @@
-/**
- * Turning a browser event into the token League writes.
- *
- * League's vocabulary, taken from a config it wrote itself: lowercase letters,
- * digits, `Ctrl` `Alt` `Shift`, `Space` `Tab` `Esc` `Return`, `F1`–`F12`,
- * `Up Arrow` and friends, and `Button 1`–`Button 5`.
- */
-
 const NAMED: Record<string, string> = {
     ' ': 'Space',
-    Control: 'Ctrl',
-    Meta: 'Ctrl',
-    Enter: 'Return',
-    Escape: 'Esc',
-    ArrowUp: 'Up Arrow',
-    ArrowDown: 'Down Arrow',
-    ArrowLeft: 'Left Arrow',
-    ArrowRight: 'Right Arrow',
+    'ArrowDown': 'Down Arrow',
+    'ArrowLeft': 'Left Arrow',
+    'ArrowRight': 'Right Arrow',
+    'ArrowUp': 'Up Arrow',
+    'Control': 'Ctrl',
+    'Enter': 'Return',
+    'Escape': 'Esc',
+    'Meta': 'Ctrl',
 }
 
-/**
- * The DOM numbers mouse buttons from zero and puts the middle button second;
- * League numbers from one and puts the right button second. Passing
- * `event.button` straight through, as the first version did, mislabelled every
- * button on the mouse.
- */
 const BUTTONS: Record<number, string> = {
     0: 'Button 1',
     1: 'Button 3',
@@ -39,9 +25,9 @@ export const tokenForKey = (key: string): string => {
     return key.length === 1 ? key.toLowerCase() : key
 }
 
-export const tokenForButton = (button: number): string => BUTTONS[button] ?? `Button ${button + 1}`
+export const tokenForButton = (button: number): string =>
+    BUTTONS[button] ?? `Button ${button + 1}`
 
-/** Modifiers come first and in League's own order, however they were pressed. */
 const ORDER = ['Ctrl', 'Alt', 'Shift']
 
 export const orderTokens = (tokens: string[]): string[] => {

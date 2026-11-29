@@ -1,35 +1,61 @@
 import { describe, expect, it } from 'vitest'
 
-import { allSettings, readSetting, writeSetting, writeSettings } from './settings'
-
-import fixture from '../settings/persisted-settings.fixture.json'
-
 import type { PersistedSettings, SettingRef } from './settings.types'
+
+import fixture from '../../../test/fixtures/persisted-settings.fixture.json'
+import {
+    allSettings,
+    readSetting,
+    writeSetting,
+    writeSettings,
+} from './settings'
 
 const config = fixture as PersistedSettings
 
-const ref = (file: string, section: string, key: string): SettingRef => ({ file, section, key })
+const ref = (file: string, section: string, key: string): SettingRef => ({
+    file,
+    key,
+    section,
+})
 
 describe('readSetting', () => {
     it('finds a value League has written', () => {
-        expect(readSetting(config, ref('Game.cfg', 'Volume', 'MasterVolume'))).toBeDefined()
-        expect(readSetting(config, ref('Input.ini', 'GameEvents', 'evtCastSpell1'))).toBe('[q]')
+        expect(
+            readSetting(config, ref('Game.cfg', 'Volume', 'MasterVolume'))
+        ).toBeDefined()
+        expect(
+            readSetting(config, ref('Input.ini', 'GameEvents', 'evtCastSpell1'))
+        ).toBe('[q]')
     })
 
     it('returns undefined for a key League has not written', () => {
-        // League only persists what differs from its defaults, so this is normal.
-        expect(readSetting(config, ref('Game.cfg', 'HUD', 'NotARealSetting'))).toBeUndefined()
-        expect(readSetting(config, ref('Game.cfg', 'NotASection', 'MasterVolume'))).toBeUndefined()
-        expect(readSetting(config, ref('NotAFile.cfg', 'HUD', 'GlobalScale'))).toBeUndefined()
+        expect(
+            readSetting(config, ref('Game.cfg', 'HUD', 'NotARealSetting'))
+        ).toBeUndefined()
+        expect(
+            readSetting(config, ref('Game.cfg', 'NotASection', 'MasterVolume'))
+        ).toBeUndefined()
+        expect(
+            readSetting(config, ref('NotAFile.cfg', 'HUD', 'GlobalScale'))
+        ).toBeUndefined()
     })
 
     it('keeps jungle paths in General and nowhere else', () => {
-        // The first version bound the item-component checkbox to
-        // HUD.RecommendJunglePaths, a key that exists in neither section.
-        // Riot has since dropped EnableItemComponentPurchasing entirely.
-        expect(readSetting(config, ref('Game.cfg', 'General', 'RecommendJunglePaths'))).toBeDefined()
-        expect(readSetting(config, ref('Game.cfg', 'HUD', 'RecommendJunglePaths'))).toBeUndefined()
-        expect(readSetting(config, ref('Game.cfg', 'HUD', 'EnableItemComponentPurchasing'))).toBeUndefined()
+        expect(
+            readSetting(
+                config,
+                ref('Game.cfg', 'General', 'RecommendJunglePaths')
+            )
+        ).toBeDefined()
+        expect(
+            readSetting(config, ref('Game.cfg', 'HUD', 'RecommendJunglePaths'))
+        ).toBeUndefined()
+        expect(
+            readSetting(
+                config,
+                ref('Game.cfg', 'HUD', 'EnableItemComponentPurchasing')
+            )
+        ).toBeUndefined()
     })
 })
 
@@ -54,8 +80,11 @@ describe('writeSetting', () => {
         const next = writeSetting(config, target, '1')
 
         expect(readSetting(next, target)).toBe('1')
-        expect(next.files.find(file => file.name === 'Game.cfg')?.sections).toHaveLength(
-            (config.files.find(file => file.name === 'Game.cfg')?.sections.length ?? 0) + 1
+        expect(
+            next.files.find(file => file.name === 'Game.cfg')?.sections
+        ).toHaveLength(
+            (config.files.find(file => file.name === 'Game.cfg')?.sections
+                .length ?? 0) + 1
         )
     })
 
@@ -63,7 +92,9 @@ describe('writeSetting', () => {
         const target = ref('BrandNew.cfg', 'General', 'Something')
 
         expect(readSetting(writeSetting(config, target, '1'), target)).toBe('1')
-        expect(writeSetting(config, target, '1').files).toHaveLength(config.files.length + 1)
+        expect(writeSetting(config, target, '1').files).toHaveLength(
+            config.files.length + 1
+        )
     })
 
     it('keeps the old object when the value is unchanged', () => {
@@ -73,9 +104,17 @@ describe('writeSetting', () => {
     })
 
     it('leaves every other setting alone', () => {
-        const next = writeSetting(config, ref('Game.cfg', 'Volume', 'MasterVolume'), '0.1000')
-        const before = allSettings(config).filter(item => item.ref.key !== 'MasterVolume')
-        const after = allSettings(next).filter(item => item.ref.key !== 'MasterVolume')
+        const next = writeSetting(
+            config,
+            ref('Game.cfg', 'Volume', 'MasterVolume'),
+            '0.1000'
+        )
+        const before = allSettings(config).filter(
+            item => item.ref.key !== 'MasterVolume'
+        )
+        const after = allSettings(next).filter(
+            item => item.ref.key !== 'MasterVolume'
+        )
 
         expect(after).toEqual(before)
     })
@@ -96,7 +135,9 @@ describe('writeSettings', () => {
         )
 
         for (const setting of quickbinds ?? []) {
-            expect(readSetting(next, ref('Input.ini', 'Quickbinds', setting.name))).toBe('1')
+            expect(
+                readSetting(next, ref('Input.ini', 'Quickbinds', setting.name))
+            ).toBe('1')
         }
     })
 })
