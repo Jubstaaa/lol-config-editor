@@ -82,19 +82,19 @@ folders, so they need no League install either.
 
 ### Where things live
 
-| Path                                            | What it is                                                                               |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `app/src/lib/`                                  | the settings model: read, upsert, keybind parsing, the catalogue. Pure, and fully tested |
-| `app/src/features/`                             | the editor — controls, hotkey tables, profiles, accounts, the match dialog               |
-| `app/src/components/`                           | UI shared by several features: the modal every dialog is built on                        |
-| `app/src-tauri/src/discovery.rs`                | finding League's folder from Riot's own install record                                   |
-| `app/src-tauri/src/config.rs`                   | reading, writing and locking the settings file                                           |
-| `app/src-tauri/src/profiles.rs`                 | named copies, kept in the app's own folder                                               |
-| `app/src-tauri/src/riot.rs`                     | the Riot Client: session file, closing/launching, local API                              |
-| `app/src-tauri/src/game.rs`                     | the running match: detecting it, and applying mid-match with a reconnect                 |
-| `app/src-tauri/src/accounts.rs` / `switcher.rs` | saved accounts and their sessions, capture and switch                                    |
-| `app/src-tauri/src/vault.rs`                    | sealing saved sessions with a key from the system keychain                               |
-| `app/src-tauri/src/atomic.rs`                   | replacing a file through a temporary file and a rename                                   |
+| Path                                            | What it is                                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `app/src/lib/`                                  | the settings model: read, upsert, keybind parsing, the catalogue. Pure, and fully tested   |
+| `app/src/features/`                             | the editor — controls, hotkey tables, profiles, accounts, the match dialog                 |
+| `app/src/components/`                           | UI shared by several features: the modal every dialog is built on                          |
+| `app/src-tauri/src/discovery.rs`                | finding League's folder from Riot's own install record                                     |
+| `app/src-tauri/src/config.rs`                   | reading, writing and locking the settings file                                             |
+| `app/src-tauri/src/profiles.rs`                 | named copies, kept in the app's own folder                                                 |
+| `app/src-tauri/src/riot/`                       | the Riot Client: `paths` (session file), `process` (closing), `lcu` (local API), launching |
+| `app/src-tauri/src/game.rs`                     | the running match: detecting it, and applying mid-match with a reconnect                   |
+| `app/src-tauri/src/accounts.rs` / `switcher.rs` | saved accounts and their sessions, capture and switch                                      |
+| `app/src-tauri/src/vault.rs`                    | sealing saved sessions with a key from the system keychain                                 |
+| `app/src-tauri/src/atomic.rs`                   | replacing a file through a temporary file and a rename                                     |
 
 The split is deliberate: CI has no League install, so everything that can be
 tested without one lives in `app/src/lib/` and never imports a Tauri command —
