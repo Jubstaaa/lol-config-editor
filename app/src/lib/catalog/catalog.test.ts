@@ -1,9 +1,9 @@
+import fixture from '@test/fixtures/persisted-settings.fixture.json'
 import { describe, expect, it } from 'vitest'
 
 import type { PersistedSettings } from '../settings/settings.types'
 import type { FieldDef } from './catalog.types'
 
-import fixture from '../../../test/fixtures/persisted-settings.fixture.json'
 import { readSetting, refKey } from '../settings/settings'
 import { TABS } from './catalog'
 

@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 
-import Modal from '../../components/modal'
+import Modal from '@/components/modal'
 
 interface MatchApplyDialogProps {
     onAfterMatch: () => void

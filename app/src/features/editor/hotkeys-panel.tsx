@@ -1,14 +1,11 @@
 import { useState } from 'react'
 
-import type { FieldDef } from '../../lib/catalog/catalog.types'
-import type { HotkeyGroup, HotkeyTable } from '../../lib/catalog/hotkeys'
+import type { FieldDef } from '@/lib/catalog/catalog.types'
+import type { HotkeyGroup, HotkeyTable } from '@/lib/catalog/hotkeys'
 
-import { quickbind } from '../../lib/catalog/catalog.builders'
-import {
-    CASTABLE,
-    HOTKEY_GROUPS,
-    quickbindFor,
-} from '../../lib/catalog/hotkeys'
+import { quickbind } from '@/lib/catalog/catalog.builders'
+import { CASTABLE, HOTKEY_GROUPS, quickbindFor } from '@/lib/catalog/hotkeys'
+
 import SettingField from '../controls/setting-field'
 import { useSettings } from './settings.context'
 

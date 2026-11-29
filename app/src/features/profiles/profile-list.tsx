@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 
-import type { Profile } from '../../lib/runtime/core.types'
+import type { Profile } from '@/lib/runtime/core.types'
 
-import Modal from '../../components/modal'
+import Modal from '@/components/modal'
 
 interface ProfileListProps {
     active: string

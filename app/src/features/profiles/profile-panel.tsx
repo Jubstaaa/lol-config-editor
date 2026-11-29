@@ -1,4 +1,4 @@
-import type { Profiles } from '../../hooks/use-profiles'
+import type { Profiles } from '@/hooks/use-profiles'
 
 import ProfileList from './profile-list'
 

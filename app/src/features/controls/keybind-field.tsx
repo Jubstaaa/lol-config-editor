@@ -1,9 +1,11 @@
 import { useState } from 'react'
 
-import type { Chord } from '../../lib/keybind/keybind'
+import type { Chord } from '@/lib/keybind/keybind'
+
+import { labelOfChord, slotOf, UNBOUND } from '@/lib/keybind/keybind'
+
 import type { FieldProps } from './controls.types'
 
-import { labelOfChord, slotOf, UNBOUND } from '../../lib/keybind/keybind'
 import KeybindCapture from './keybind-capture'
 
 interface KeybindFieldProps extends FieldProps {

@@ -1,5 +1,5 @@
-import type { Guard } from '../../hooks/use-busy-guard'
-import type { Located } from '../../lib/runtime/core.types'
+import type { Guard } from '@/hooks/use-busy-guard'
+import type { Located } from '@/lib/runtime/core.types'
 
 import AccountSwitcher from '../accounts/account-switcher'
 

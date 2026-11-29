@@ -1,9 +1,8 @@
 import { type Dispatch, type SetStateAction, useCallback } from 'react'
 import { toast } from 'sonner'
 
-import type { Guard } from '../../hooks/use-busy-guard'
-import type { Account, AccountEdit } from '../../lib/runtime/core.types'
-import type { Dialog } from './accounts.types'
+import type { Guard } from '@/hooks/use-busy-guard'
+import type { Account, AccountEdit } from '@/lib/runtime/core.types'
 
 import {
     captureAccount,
@@ -12,8 +11,11 @@ import {
     setLaunchLeague,
     switchAccount,
     updateAccount,
-} from '../../lib/runtime/core'
-import { notifyDone, notifyProgress } from '../../lib/runtime/notify'
+} from '@/lib/runtime/core'
+import { notifyDone, notifyProgress } from '@/lib/runtime/notify'
+
+import type { Dialog } from './accounts.types'
+
 import { accountName } from './accounts'
 
 interface AccountActionsInput {

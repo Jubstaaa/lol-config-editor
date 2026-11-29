@@ -1,8 +1,8 @@
+import fixture from '@test/fixtures/persisted-settings.fixture.json'
 import { describe, expect, it } from 'vitest'
 
 import type { PersistedSettings } from '../settings/settings.types'
 
-import fixture from '../../../test/fixtures/persisted-settings.fixture.json'
 import { allSettings } from '../settings/settings'
 import { orderTokens, tokenForButton, tokenForKey } from './keys'
 

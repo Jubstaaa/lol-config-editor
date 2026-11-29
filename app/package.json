@@ -12,7 +12,7 @@
         "audit": "bun audit --audit-level=high",
         "build": "tsc -b && vite build",
         "build:exe": "tauri build --no-bundle",
-        "depcruise": "depcruise src --config .dependency-cruiser.ts",
+        "depcruise": "depcruise src --config .dependency-cruiser.ts --ts-config tsconfig.app.json",
         "dev": "vite",
         "format": "prettier --write .",
         "format:check": "prettier --check .",

@@ -1,8 +1,8 @@
+import fixture from '@test/fixtures/persisted-settings.fixture.json'
 import { describe, expect, it } from 'vitest'
 
 import type { PersistedSettings } from '../settings/settings.types'
 
-import fixture from '../../../test/fixtures/persisted-settings.fixture.json'
 import { allSettings, refKey } from '../settings/settings'
 import { TABS } from './catalog'
 import { HOTKEY_GROUPS, QUICKBIND_REFS } from './hotkeys'
