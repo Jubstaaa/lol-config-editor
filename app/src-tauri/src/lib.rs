@@ -6,6 +6,7 @@ mod game;
 mod profiles;
 mod riot;
 mod switcher;
+mod vault;
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -14,6 +15,7 @@ use tauri::{AppHandle, Manager, State};
 
 use config::Answer;
 use profiles::Profile;
+use vault::Vault;
 
 /// The settings file this session is pointed at.
 ///
@@ -22,6 +24,8 @@ use profiles::Profile;
 /// left "Apply" writing to the old one until the app was restarted.
 #[derive(Default)]
 struct Chosen(Mutex<Option<PathBuf>>);
+
+struct Sessions(Vault);
 
 #[derive(serde::Serialize)]
 struct Located {
@@ -172,13 +176,21 @@ fn list_accounts(app: AppHandle) -> Answer<accounts::Store> {
 
 /// Saves whoever is signed in to the Riot Client right now.
 #[tauri::command]
-async fn capture_account(app: AppHandle, label: String) -> Answer<accounts::Account> {
-    switcher::capture(&data_folder(&app, "accounts")?, None, &label).await
+async fn capture_account(
+    app: AppHandle,
+    vault: State<'_, Sessions>,
+    label: String,
+) -> Answer<accounts::Account> {
+    switcher::capture(&data_folder(&app, "accounts")?, &vault.0, None, &label).await
 }
 
 #[tauri::command]
-async fn recapture_account(app: AppHandle, id: String) -> Answer<accounts::Account> {
-    switcher::capture(&data_folder(&app, "accounts")?, Some(&id), "").await
+async fn recapture_account(
+    app: AppHandle,
+    vault: State<'_, Sessions>,
+    id: String,
+) -> Answer<accounts::Account> {
+    switcher::capture(&data_folder(&app, "accounts")?, &vault.0, Some(&id), "").await
 }
 
 #[tauri::command]
@@ -202,9 +214,13 @@ fn set_launch_league(app: AppHandle, launch: bool) -> Answer<()> {
 }
 
 #[tauri::command]
-async fn switch_account(app: AppHandle, id: String) -> Answer<switcher::Switched> {
+async fn switch_account(
+    app: AppHandle,
+    vault: State<'_, Sessions>,
+    id: String,
+) -> Answer<switcher::Switched> {
     let folder = data_folder(&app, "accounts")?;
-    switcher::switch(&app, &folder, &id).await
+    switcher::switch(&app, &folder, &vault.0, &id).await
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -214,6 +230,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Chosen::default())
+        .manage(Sessions(Vault::system()))
         .invoke_handler(tauri::generate_handler![
             find_config,
             use_folder,
