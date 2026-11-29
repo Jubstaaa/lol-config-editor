@@ -1,6 +1,26 @@
+export interface Account {
+    capturedAt: number
+    id: string
+    label: string
+    region: null | string
+    riotId: null | string
+}
+
+export interface AccountEdit {
+    id: string
+    label: string
+    region: null | string
+}
+
+export interface AccountStore {
+    accounts: Account[]
+    activeId: null | string
+    launchLeague: boolean
+}
+
 export interface Located {
-    path: string
     locked: boolean
+    path: string
 }
 
 export interface Profile {
@@ -8,29 +28,7 @@ export interface Profile {
     path: string
 }
 
-export interface Account {
-    id: string
-    label: string
-    riotId: string | null
-    region: string | null
-    /** Unix seconds. */
-    capturedAt: number
-}
-
-export interface AccountStore {
-    accounts: Account[]
-    launchLeague: boolean
-    activeId: string | null
-}
-
 export interface Switched {
-    /** False when the saved session was refused; the user signs in by hand, then re-captures. */
-    signedIn: boolean
     account: Account
-}
-
-export interface AccountEdit {
-    id: string
-    label: string
-    region: string | null
+    signedIn: boolean
 }

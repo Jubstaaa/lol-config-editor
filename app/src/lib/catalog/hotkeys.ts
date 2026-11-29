@@ -1,13 +1,17 @@
-import { event, hudEvent, keybind, quickbind, shopEvent } from './catalog.builders'
-
 import type { FieldDef } from './catalog.types'
 
-/** What a hotkey can be pointed at. Items and the trinket are cast differently. */
+import {
+    event,
+    hudEvent,
+    keybind,
+    quickbind,
+    shopEvent,
+} from './catalog.builders'
+
 interface Target {
-    /** The suffix League appends to every cast-mode prefix. */
     key: string
     label: string
-    /** Items and the trinket are "used", spells are "cast". */
+
     used?: boolean
 }
 
@@ -23,7 +27,6 @@ const SUMMONERS: Target[] = [
     { key: 'AvatarSpell2', label: 'Summoner spell 2' },
 ]
 
-/** Riot's role-bound slot, added after this app's first version. */
 const ROLE_BOUND: Target[] = [{ key: 'RoleBound', label: 'Role-bound spell' }]
 
 const ITEMS: Target[] = [1, 2, 3, 4, 5, 6].map(slot => ({
@@ -34,57 +37,71 @@ const ITEMS: Target[] = [1, 2, 3, 4, 5, 6].map(slot => ({
 
 const TRINKET: Target[] = [{ key: 'VisionItem', label: 'Trinket', used: true }]
 
-export const CASTABLE = [...SPELLS, ...SUMMONERS, ...ROLE_BOUND, ...ITEMS, ...TRINKET]
+export const CASTABLE = [
+    ...SPELLS,
+    ...SUMMONERS,
+    ...ROLE_BOUND,
+    ...ITEMS,
+    ...TRINKET,
+]
 
-/** The cast modes League gives every ability and item, in its own order. */
 export const CAST_MODES = [
-    { prefix: '', label: 'Default' },
-    { prefix: 'NormalCast', label: 'Normal cast' },
-    { prefix: 'SmartCast', label: 'Quick cast' },
-    { prefix: 'SmartCastWithIndicator', label: 'Quick cast with indicator' },
-    { prefix: 'SelfCast', label: 'Self cast' },
-    { prefix: 'SmartPlusSelfCast', label: 'Quick self cast' },
-    { prefix: 'SmartPlusSelfCastWithIndicator', label: 'Quick self cast with indicator' },
+    { label: 'Default', prefix: '' },
+    { label: 'Normal cast', prefix: 'NormalCast' },
+    { label: 'Quick cast', prefix: 'SmartCast' },
+    { label: 'Quick cast with indicator', prefix: 'SmartCastWithIndicator' },
+    { label: 'Self cast', prefix: 'SelfCast' },
+    { label: 'Quick self cast', prefix: 'SmartPlusSelfCast' },
+    {
+        label: 'Quick self cast with indicator',
+        prefix: 'SmartPlusSelfCastWithIndicator',
+    },
 ] as const
 
-/**
- * The `evt*` name League uses for one target in one mode.
- *
- * The default mode is the odd one out: spells are `evtCastSpell1` but items are
- * `evtUseItem1`, and every other mode is a plain prefix.
- */
 export const eventNameFor = (target: Target, prefix: string): string =>
-    prefix === '' ? `evt${target.used ? 'Use' : 'Cast'}${target.key}` : `evt${prefix}${target.key}`
+    prefix === ''
+        ? `evt${target.used ? 'Use' : 'Cast'}${target.key}`
+        : `evt${prefix}${target.key}`
 
-/** Every quickbind flag — the checkbox under each default binding. */
-export const quickbindFor = (target: Target): string => `${eventNameFor(target, '')}smart`
+export const quickbindFor = (target: Target): string =>
+    `${eventNameFor(target, '')}smart`
 
-export const QUICKBIND_REFS = CASTABLE.map(target => quickbind(quickbindFor(target)))
+export const QUICKBIND_REFS = CASTABLE.map(target =>
+    quickbind(quickbindFor(target))
+)
 
 const castRow = (target: Target, prefix: string, slot: number): FieldDef =>
     keybind(event(eventNameFor(target, prefix)), target.label, slot)
-
-export interface HotkeyTable {
-    label: string
-    /** One column per slot; League keeps two bindings for every action. */
-    rows: FieldDef[][]
-}
 
 export interface HotkeyGroup {
     label: string
     tables: HotkeyTable[]
 }
 
+export interface HotkeyTable {
+    label: string
+
+    rows: FieldDef[][]
+}
+
 const SLOTS = [0, 1]
 
-const castTable = (label: string, targets: Target[], prefix: string): HotkeyTable => ({
+const castTable = (
+    label: string,
+    targets: Target[],
+    prefix: string
+): HotkeyTable => ({
     label,
-    rows: targets.map(target => SLOTS.map(slot => castRow(target, prefix, slot))),
+    rows: targets.map(target =>
+        SLOTS.map(slot => castRow(target, prefix, slot))
+    ),
 })
 
 const plain = (label: string, entries: [string, string][]): HotkeyTable => ({
     label,
-    rows: entries.map(([key, name]) => SLOTS.map(slot => keybind(event(key), name, slot))),
+    rows: entries.map(([key, name]) =>
+        SLOTS.map(slot => keybind(event(key), name, slot))
+    ),
 })
 
 const abilities = [...SPELLS, ...SUMMONERS, ...ROLE_BOUND]
@@ -92,11 +109,15 @@ const abilities = [...SPELLS, ...SUMMONERS, ...ROLE_BOUND]
 export const HOTKEY_GROUPS: HotkeyGroup[] = [
     {
         label: 'Abilities and summoner spells',
-        tables: CAST_MODES.map(mode => castTable(mode.label, abilities, mode.prefix)),
+        tables: CAST_MODES.map(mode =>
+            castTable(mode.label, abilities, mode.prefix)
+        ),
     },
     {
         label: 'Items and trinket',
-        tables: CAST_MODES.map(mode => castTable(mode.label, [...ITEMS, ...TRINKET], mode.prefix)),
+        tables: CAST_MODES.map(mode =>
+            castTable(mode.label, [...ITEMS, ...TRINKET], mode.prefix)
+        ),
     },
     {
         label: 'Extra item slot',
@@ -160,7 +181,9 @@ export const HOTKEY_GROUPS: HotkeyGroup[] = [
                     ['evtToggleFPSAndLatency', 'Toggle FPS and latency'],
                     ['evtToggleMouseClip', 'Toggle mouse clipping'],
                     ['evtTogglePlayerStats', 'Toggle player stats'],
-                ].map(([key, name]) => SLOTS.map(slot => keybind(hudEvent(key), name, slot))),
+                ].map(([key, name]) =>
+                    SLOTS.map(slot => keybind(hudEvent(key), name, slot))
+                ),
             },
             plain('Spectating and replays', [
                 ['evtToggleFogOfWar', 'Toggle fog of war'],
@@ -227,7 +250,9 @@ export const HOTKEY_GROUPS: HotkeyGroup[] = [
                 rows: [
                     ['evtShopFocusSearch', 'Focus search'],
                     ['evtShopSwitchTabs', 'Switch tabs'],
-                ].map(([key, name]) => SLOTS.map(slot => keybind(shopEvent(key), name, slot))),
+                ].map(([key, name]) =>
+                    SLOTS.map(slot => keybind(shopEvent(key), name, slot))
+                ),
             },
         ],
     },

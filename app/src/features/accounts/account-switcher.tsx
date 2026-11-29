@@ -1,10 +1,13 @@
 import { listen } from '@tauri-apps/api/event'
-import { toast } from 'sonner'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
-import AccountDialog from './account-dialog'
-import { accountDetail, accountName, sortAccounts } from './accounts'
-import { notifyDone, notifyProgress } from '../../lib/runtime/notify'
+import type {
+    Account,
+    AccountEdit,
+    AccountStore,
+} from '../../lib/runtime/core.types'
+
 import {
     captureAccount,
     deleteAccount,
@@ -14,29 +17,32 @@ import {
     switchAccount,
     updateAccount,
 } from '../../lib/runtime/core'
-
-import type { Account, AccountEdit, AccountStore } from '../../lib/runtime/core.types'
+import { notifyDone, notifyProgress } from '../../lib/runtime/notify'
+import AccountDialog from './account-dialog'
+import { accountDetail, accountName, sortAccounts } from './accounts'
 
 interface AccountSwitcherProps {
     busy: boolean
     guard: (work: () => Promise<void>) => Promise<void>
 }
 
-type Dialog = { account: Account | null } | null
+type Dialog = null | { account: Account | null }
 
 export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
-    // ━━━ LOCAL STATE ━━━
     const [store, setStore] = useState<AccountStore | null>(null)
     const [open, setOpen] = useState(false)
     const [dialog, setDialog] = useState<Dialog>(null)
     const menu = useRef<HTMLDivElement>(null)
 
-    // ━━━ DERIVED STATE ━━━
     const accounts = useMemo(() => sortAccounts(store?.accounts ?? []), [store])
-    const active = useMemo(() => accounts.find(item => item.id === store?.activeId), [accounts, store])
+    const active = useMemo(
+        () => accounts.find(item => item.id === store?.activeId),
+        [accounts, store]
+    )
 
-    // ━━━ EVENT HANDLERS ━━━
-    const reload = useCallback(async () => setStore(await listAccounts()), [])
+    const reload = useCallback(async () => {
+        setStore(await listAccounts())
+    }, [])
 
     const handleRecapture = useCallback(
         (id: string) =>
@@ -66,8 +72,11 @@ export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
                 toast.warning(
                     `The saved session for ${accountName(account)} has expired. Sign in to the Riot Client with "Stay signed in" checked, then re-capture.`,
                     {
+                        action: {
+                            label: 'Re-capture',
+                            onClick: () => void handleRecapture(account.id),
+                        },
                         duration: Infinity,
-                        action: { label: 'Re-capture', onClick: () => void handleRecapture(account.id) },
                     }
                 )
             }),
@@ -117,14 +126,20 @@ export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
         [guard, reload]
     )
 
-    // ━━━ EFFECTS ━━━
     useEffect(() => {
-        reload().catch(() => setStore({ accounts: [], launchLeague: false, activeId: null }))
+        reload().catch(() => {
+            setStore({ accounts: [], activeId: null, launchLeague: false })
+        })
     }, [reload])
 
     useEffect(() => {
-        const stop = listen<string>('account-switch-progress', event => notifyProgress(event.payload))
-        return () => void stop.then(unlisten => unlisten())
+        const stop = listen<string>('account-switch-progress', event => {
+            notifyProgress(event.payload)
+        })
+        return () =>
+            void stop.then(unlisten => {
+                unlisten()
+            })
     }, [])
 
     useEffect(() => {
@@ -133,60 +148,65 @@ export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
             if (!menu.current?.contains(event.target as Node)) setOpen(false)
         }
         document.addEventListener('mousedown', close)
-        return () => document.removeEventListener('mousedown', close)
+        return () => {
+            document.removeEventListener('mousedown', close)
+        }
     }, [open])
 
-    // ━━━ RETURN ━━━
     return (
-        <div ref={menu} className='relative'>
+        <div className="relative" ref={menu}>
             <button
-                type='button'
-                disabled={busy}
                 aria-expanded={open}
-                className='flex max-w-56 items-center gap-2 border border-gold-600/40 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400 disabled:opacity-50'
-                onClick={() => setOpen(value => !value)}
-            >
-                <span className='truncate'>{active ? accountName(active) : 'Accounts'}</span>
-                <span className='text-gold-500'>▾</span>
+                className="flex max-w-56 items-center gap-2 border border-gold-600/40 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400 disabled:opacity-50"
+                disabled={busy}
+                onClick={() => {
+                    setOpen(value => !value)
+                }}
+                type="button">
+                <span className="truncate">
+                    {active ? accountName(active) : 'Accounts'}
+                </span>
+                <span className="text-gold-500">▾</span>
             </button>
 
             {open ? (
-                <div className='absolute right-0 z-40 mt-1 w-72 border border-gold-600/50 bg-ink-800 shadow-lg'>
+                <div className="absolute right-0 z-40 mt-1 w-72 border border-gold-600/50 bg-ink-800 shadow-lg">
                     {accounts.length === 0 ? (
-                        <p className='px-3 py-3 text-[11px] text-gold-500'>No saved accounts yet.</p>
+                        <p className="px-3 py-3 text-[11px] text-gold-500">
+                            No saved accounts yet.
+                        </p>
                     ) : (
-                        <ul className='max-h-80 divide-y divide-gold-600/15 overflow-y-auto'>
+                        <ul className="max-h-80 divide-y divide-gold-600/15 overflow-y-auto">
                             {accounts.map(account => (
-                                <li key={account.id} className='flex items-center'>
+                                <li
+                                    className="flex items-center"
+                                    key={account.id}>
                                     <button
-                                        type='button'
+                                        className="min-w-0 flex-1 px-3 py-2 text-left hover:bg-ink-700/60 disabled:opacity-50"
                                         disabled={busy}
-                                        className='min-w-0 flex-1 px-3 py-2 text-left hover:bg-ink-700/60 disabled:opacity-50'
                                         onClick={() => handleSwitch(account)}
-                                    >
+                                        type="button">
                                         <span
                                             className={`block truncate ${
                                                 account.id === store?.activeId
                                                     ? 'text-gold-400'
                                                     : 'text-gold-300/85'
-                                            }`}
-                                        >
+                                            }`}>
                                             {accountName(account)}
                                         </span>
-                                        <span className='block truncate text-[11px] text-gold-500'>
+                                        <span className="block truncate text-[11px] text-gold-500">
                                             {accountDetail(account)}
                                         </span>
                                     </button>
                                     <button
-                                        type='button'
                                         aria-label={`Edit ${accountName(account)}`}
+                                        className="px-3 py-2 text-gold-500 hover:text-gold-300 disabled:opacity-50"
                                         disabled={busy}
-                                        className='px-3 py-2 text-gold-500 hover:text-gold-300 disabled:opacity-50'
                                         onClick={() => {
                                             setOpen(false)
                                             setDialog({ account })
                                         }}
-                                    >
+                                        type="button">
                                         ✎
                                     </button>
                                 </li>
@@ -194,24 +214,25 @@ export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
                         </ul>
                     )}
 
-                    <div className='space-y-2 border-t border-gold-600/25 p-3'>
+                    <div className="space-y-2 border-t border-gold-600/25 p-3">
                         <button
-                            type='button'
+                            className="w-full border border-gold-600/50 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400 disabled:opacity-50"
                             disabled={busy}
-                            className='w-full border border-gold-600/50 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400 disabled:opacity-50'
                             onClick={() => {
                                 setOpen(false)
                                 setDialog({ account: null })
                             }}
-                        >
+                            type="button">
                             Add signed-in account
                         </button>
-                        <label className='flex items-center gap-2 text-[11px] text-gold-500'>
+                        <label className="flex items-center gap-2 text-[11px] text-gold-500">
                             <input
-                                type='checkbox'
-                                disabled={busy}
                                 checked={store?.launchLeague ?? false}
-                                onChange={event => handleLaunchLeague(event.target.checked)}
+                                disabled={busy}
+                                onChange={event =>
+                                    handleLaunchLeague(event.target.checked)
+                                }
+                                type="checkbox"
                             />
                             Launch League after switching
                         </label>
@@ -221,13 +242,15 @@ export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
 
             {dialog ? (
                 <AccountDialog
-                    busy={busy}
                     account={dialog.account}
-                    onCancel={() => setDialog(null)}
+                    busy={busy}
+                    onCancel={() => {
+                        setDialog(null)
+                    }}
                     onCapture={handleCapture}
-                    onSave={handleSave}
-                    onRecapture={handleRecapture}
                     onDelete={handleDelete}
+                    onRecapture={handleRecapture}
+                    onSave={handleSave}
                 />
             ) : null}
         </div>

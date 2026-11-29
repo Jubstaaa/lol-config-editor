@@ -1,7 +1,6 @@
-/** One `name = value` pair. League stores every value as a string, floats included. */
-interface Setting {
+export interface ConfigFile {
     name: string
-    value: string
+    sections: ConfigSection[]
 }
 
 export interface ConfigSection {
@@ -9,25 +8,23 @@ export interface ConfigSection {
     settings: Setting[]
 }
 
-export interface ConfigFile {
-    name: string
-    sections: ConfigSection[]
-}
-
-/** The whole of `Config/PersistedSettings.json`. */
 export interface PersistedSettings {
     description?: string
     files: ConfigFile[]
 }
 
-/** Where a setting lives. Replaces the JSONPath strings the first version used. */
-export interface SettingRef {
-    file: string
-    section: string
-    key: string
-}
-
 export interface SettingEdit {
     ref: SettingRef
+    value: string
+}
+
+export interface SettingRef {
+    file: string
+    key: string
+    section: string
+}
+
+interface Setting {
+    name: string
     value: string
 }
