@@ -1,4 +1,4 @@
-import type { FieldDef } from '../../lib/catalog/catalog.types'
+import type { FieldDef } from '@/lib/catalog/catalog.types'
 
 import { useSettings } from '../editor/settings.context'
 import ChoiceField from './choice-field'

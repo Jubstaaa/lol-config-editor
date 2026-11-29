@@ -1,4 +1,4 @@
-import type { GroupDef, TabDef } from '../../lib/catalog/catalog.types'
+import type { GroupDef, TabDef } from '@/lib/catalog/catalog.types'
 
 import SettingField from '../controls/setting-field'
 

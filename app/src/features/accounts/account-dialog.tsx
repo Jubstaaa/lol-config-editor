@@ -1,8 +1,9 @@
 import { useState } from 'react'
 
-import type { Account, AccountEdit } from '../../lib/runtime/core.types'
+import type { Account, AccountEdit } from '@/lib/runtime/core.types'
 
-import Modal from '../../components/modal'
+import Modal from '@/components/modal'
+
 import AccountActions from './account-actions'
 import { accountName } from './accounts'
 

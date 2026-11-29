@@ -1,4 +1,4 @@
-import type { Account } from '../../lib/runtime/core.types'
+import type { Account } from '@/lib/runtime/core.types'
 
 export const accountName = (account: Account): string =>
     account.label.trim() || account.riotId || 'Unnamed account'

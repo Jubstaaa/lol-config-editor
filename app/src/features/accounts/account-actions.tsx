@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { Account } from '../../lib/runtime/core.types'
+import type { Account } from '@/lib/runtime/core.types'
 
 interface AccountActionsProps {
     account: Account

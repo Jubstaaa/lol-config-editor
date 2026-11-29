@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import type { Guard } from '../../hooks/use-busy-guard'
+import type { Guard } from '@/hooks/use-busy-guard'
 
 import AccountDialog from './account-dialog'
 import AccountList from './account-list'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Account } from '../../lib/runtime/core.types'
+import type { Account } from '@/lib/runtime/core.types'
 
 import { accountDetail, accountName, sortAccounts } from './accounts'
 

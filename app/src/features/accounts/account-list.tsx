@@ -1,4 +1,4 @@
-import type { Account } from '../../lib/runtime/core.types'
+import type { Account } from '@/lib/runtime/core.types'
 
 import { accountDetail, accountName } from './accounts'
 

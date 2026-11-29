@@ -1,12 +1,14 @@
 import { listen } from '@tauri-apps/api/event'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import type { Guard } from '../../hooks/use-busy-guard'
-import type { AccountStore } from '../../lib/runtime/core.types'
+import type { Guard } from '@/hooks/use-busy-guard'
+import type { AccountStore } from '@/lib/runtime/core.types'
+
+import { listAccounts } from '@/lib/runtime/core'
+import { notifyProgress } from '@/lib/runtime/notify'
+
 import type { Dialog } from './accounts.types'
 
-import { listAccounts } from '../../lib/runtime/core'
-import { notifyProgress } from '../../lib/runtime/notify'
 import { sortAccounts } from './accounts'
 import { useAccountActions } from './use-account-actions'
 

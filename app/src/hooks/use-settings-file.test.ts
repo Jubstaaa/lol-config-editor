@@ -1,3 +1,4 @@
+import fixture from '@test/fixtures/persisted-settings.fixture.json'
 import { describe, expect, it } from 'vitest'
 
 import type { Chord } from '../lib/keybind/keybind'
@@ -6,7 +7,6 @@ import type {
     SettingRef,
 } from '../lib/settings/settings.types'
 
-import fixture from '../../test/fixtures/persisted-settings.fixture.json'
 import { UNBOUND } from '../lib/keybind/keybind'
 import { readSetting } from '../lib/settings/settings'
 import { bindChord } from './use-settings-file'

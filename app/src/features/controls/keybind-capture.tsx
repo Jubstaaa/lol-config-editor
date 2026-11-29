@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { Chord } from '../../lib/keybind/keybind'
+import type { Chord } from '@/lib/keybind/keybind'
 
-import Modal from '../../components/modal'
-import { labelOfChord } from '../../lib/keybind/keybind'
-import {
-    orderTokens,
-    tokenForButton,
-    tokenForKey,
-} from '../../lib/keybind/keys'
+import Modal from '@/components/modal'
+import { labelOfChord } from '@/lib/keybind/keybind'
+import { orderTokens, tokenForButton, tokenForKey } from '@/lib/keybind/keys'
 
 interface KeybindCaptureProps {
     label: string
