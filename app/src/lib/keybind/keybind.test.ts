@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { PersistedSettings } from '../settings/settings.types'
 
-import fixture from '../settings/persisted-settings.fixture.json'
+import fixture from '../../../test/fixtures/persisted-settings.fixture.json'
 import { allSettings } from '../settings/settings'
 import {
     chordsEqual,

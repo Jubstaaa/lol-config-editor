@@ -5,7 +5,10 @@ import App from './app'
 import CrashBoundary from './features/crash/crash-boundary'
 import './styles.css'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html has no #root element')
+
+ReactDOM.createRoot(root).render(
     <React.StrictMode>
         <CrashBoundary>
             <App />

@@ -5,3 +5,7 @@ app/src-tauri/target/
 app/src-tauri/gen/schemas/
 app/src-tauri/icons/android/
 app/src-tauri/icons/ios/
+.env
+.env.*
+.mcp.json
+.claude

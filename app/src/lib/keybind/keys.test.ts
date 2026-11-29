@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { PersistedSettings } from '../settings/settings.types'
 
-import fixture from '../settings/persisted-settings.fixture.json'
+import fixture from '../../../test/fixtures/persisted-settings.fixture.json'
 import { allSettings } from '../settings/settings'
 import { orderTokens, tokenForButton, tokenForKey } from './keys'
 
@@ -62,7 +62,7 @@ describe('the token vocabulary', () => {
         const seen = new Set<string>()
         for (const { value } of allSettings(config)) {
             for (const match of value.matchAll(/\[([^\]]*)\]/g))
-                seen.add(match[1])
+                seen.add(match[1] ?? '')
         }
 
         const named = new Set([

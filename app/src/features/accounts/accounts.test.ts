@@ -49,6 +49,6 @@ describe('sortAccounts', () => {
             account({ id: '2', riotId: 'Alpha#EUW' }),
         ]
         expect(sortAccounts(input).map(item => item.id)).toEqual(['2', '1'])
-        expect(input[0].id).toBe('1')
+        expect(input[0]?.id).toBe('1')
     })
 })

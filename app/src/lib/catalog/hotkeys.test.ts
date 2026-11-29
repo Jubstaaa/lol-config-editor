@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { PersistedSettings } from '../settings/settings.types'
 import type { FieldDef } from './catalog.types'
 
-import fixture from '../settings/persisted-settings.fixture.json'
+import fixture from '../../../test/fixtures/persisted-settings.fixture.json'
 import { allSettings, readSetting, refKey } from '../settings/settings'
 import {
     CAST_MODES,

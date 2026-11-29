@@ -7,7 +7,7 @@ import { labelOfChord, slotOf, UNBOUND } from '../../lib/keybind/keybind'
 import KeybindCapture from './keybind-capture'
 
 interface KeybindFieldProps extends FieldProps {
-    bare?: boolean
+    bare?: boolean | undefined
     onBind: (chord: Chord) => void
 }
 

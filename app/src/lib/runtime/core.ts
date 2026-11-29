@@ -17,7 +17,7 @@ export const getErrorMessage = (error: unknown): string => {
 
 export const findConfig = () => invoke<Located | null>('find_config')
 
-export const useFolder = (folder: string) =>
+export const chooseFolder = (folder: string) =>
     invoke<Located>('use_folder', { folder })
 
 export const readConfig = () => invoke<PersistedSettings>('read_config')
@@ -41,8 +41,9 @@ export const saveProfile = (name: string, settings: PersistedSettings) =>
 export const readProfile = (name: string) =>
     invoke<PersistedSettings>('read_profile', { name })
 
-export const deleteProfile = (name: string) =>
-    invoke<void>('delete_profile', { name })
+export const deleteProfile = async (name: string): Promise<void> => {
+    await invoke('delete_profile', { name })
+}
 
 export const listAccounts = () => invoke<AccountStore>('list_accounts')
 
@@ -55,11 +56,13 @@ export const recaptureAccount = (id: string) =>
 export const updateAccount = (edit: AccountEdit) =>
     invoke<Account>('update_account', { ...edit })
 
-export const deleteAccount = (id: string) =>
-    invoke<void>('delete_account', { id })
+export const deleteAccount = async (id: string): Promise<void> => {
+    await invoke('delete_account', { id })
+}
 
-export const setLaunchLeague = (launch: boolean) =>
-    invoke<void>('set_launch_league', { launch })
+export const setLaunchLeague = async (launch: boolean): Promise<void> => {
+    await invoke('set_launch_league', { launch })
+}
 
 export const switchAccount = (id: string) =>
     invoke<Switched>('switch_account', { id })

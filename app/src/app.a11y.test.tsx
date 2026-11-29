@@ -4,9 +4,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import fixture from '../test/fixtures/persisted-settings.fixture.json'
 import App from './app'
 import { TABS } from './lib/catalog/catalog'
-import fixture from './lib/settings/persisted-settings.fixture.json'
 
 const replies: Record<string, unknown> = {
     'find_config': {

@@ -1,1 +1,3 @@
-export { default } from '@jubstaa/config/prettier'
+import { tailwind } from '@jubstaa/config/prettier/tailwind'
+
+export default tailwind({ stylesheet: './src/styles.css' })

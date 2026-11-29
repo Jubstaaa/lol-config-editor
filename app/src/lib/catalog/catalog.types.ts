@@ -6,7 +6,7 @@ export interface Choice {
 }
 
 export type Control =
-    | { invert?: boolean; kind: 'toggle' }
+    | { invert?: boolean | undefined; kind: 'toggle' }
     | { kind: 'choice'; options: Choice[] }
     | { kind: 'keybind'; slot: number }
     | {
@@ -15,7 +15,7 @@ export type Control =
           min: number
           scale: number
           step: number
-          unit?: string
+          unit?: string | undefined
       }
 
 export interface FieldDef {

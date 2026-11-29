@@ -7,7 +7,7 @@ import SliderField from './slider-field'
 import ToggleField from './toggle-field'
 
 interface SettingFieldProps {
-    bare?: boolean
+    bare?: boolean | undefined
     field: FieldDef
 }
 

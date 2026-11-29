@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import type { FieldDef } from '../../lib/catalog/catalog.types'
 import type { HotkeyGroup, HotkeyTable } from '../../lib/catalog/hotkeys'
 
 import { quickbind } from '../../lib/catalog/catalog.builders'
@@ -11,6 +12,8 @@ import {
 import SettingField from '../controls/setting-field'
 import { useSettings } from './settings.context'
 
+const rowLabel = (row: FieldDef[]): string => row[0]?.label ?? ''
+
 const Table = ({ table }: { table: HotkeyTable }) => (
     <div className="min-w-0">
         <p className="mb-1.5 text-[11px] font-semibold tracking-[0.14em] text-gold-500 uppercase">
@@ -20,11 +23,11 @@ const Table = ({ table }: { table: HotkeyTable }) => (
             {table.rows.map(row => (
                 <div
                     className="grid grid-cols-[1fr_auto_auto] items-center gap-2"
-                    key={row[0].label}>
+                    key={rowLabel(row)}>
                     <span
                         className="truncate text-gold-300/80"
-                        title={row[0].label}>
-                        {row[0].label}
+                        title={rowLabel(row)}>
+                        {rowLabel(row)}
                     </span>
                     {row.map(field => (
                         <div
@@ -108,7 +111,9 @@ const QuickCastAll = () => {
 }
 
 export default function HotkeysPanel() {
-    const [open, setOpen] = useState<string[]>([HOTKEY_GROUPS[0].label])
+    const [open, setOpen] = useState<string[]>(
+        HOTKEY_GROUPS.slice(0, 1).map(group => group.label)
+    )
 
     const toggle = (label: string) => {
         setOpen(current =>

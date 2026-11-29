@@ -32,17 +32,20 @@ const withSetting = (
     key: string,
     value: string
 ): ConfigSection => {
-    const at = section.settings.findIndex(setting => setting.name === key)
-    if (at === -1)
+    const found = section.settings.find(setting => setting.name === key)
+    if (!found)
         return {
             ...section,
             settings: [...section.settings, { name: key, value }],
         }
-    if (section.settings[at].value === value) return section
+    if (found.value === value) return section
 
-    const settings = [...section.settings]
-    settings[at] = { name: key, value }
-    return { ...section, settings }
+    return {
+        ...section,
+        settings: section.settings.map(setting =>
+            setting === found ? { name: key, value } : setting
+        ),
+    }
 }
 
 const withSection = (
@@ -50,8 +53,8 @@ const withSection = (
     ref: SettingRef,
     value: string
 ): ConfigFile => {
-    const at = file.sections.findIndex(section => section.name === ref.section)
-    if (at === -1) {
+    const found = file.sections.find(section => section.name === ref.section)
+    if (!found) {
         return {
             ...file,
             sections: [
@@ -61,12 +64,13 @@ const withSection = (
         }
     }
 
-    const section = withSetting(file.sections[at], ref.key, value)
-    if (section === file.sections[at]) return file
+    const section = withSetting(found, ref.key, value)
+    if (section === found) return file
 
-    const sections = [...file.sections]
-    sections[at] = section
-    return { ...file, sections }
+    return {
+        ...file,
+        sections: file.sections.map(item => (item === found ? section : item)),
+    }
 }
 
 export const writeSetting = (
@@ -74,8 +78,8 @@ export const writeSetting = (
     ref: SettingRef,
     value: string
 ): PersistedSettings => {
-    const at = config.files.findIndex(file => file.name === ref.file)
-    if (at === -1) {
+    const found = config.files.find(file => file.name === ref.file)
+    if (!found) {
         const section: ConfigSection = {
             name: ref.section,
             settings: [{ name: ref.key, value }],
@@ -86,12 +90,13 @@ export const writeSetting = (
         }
     }
 
-    const file = withSection(config.files[at], ref, value)
-    if (file === config.files[at]) return config
+    const file = withSection(found, ref, value)
+    if (file === found) return config
 
-    const files = [...config.files]
-    files[at] = file
-    return { ...config, files }
+    return {
+        ...config,
+        files: config.files.map(item => (item === found ? file : item)),
+    }
 }
 
 export const writeSettings = (

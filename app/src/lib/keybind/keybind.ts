@@ -11,7 +11,7 @@ export type Chord = string[]
 const TOKEN = /\[([^\]]*)\]/g
 
 const parseChord = (part: string): Chord =>
-    [...part.matchAll(TOKEN)].map(match => match[1])
+    [...part.matchAll(TOKEN)].map(match => match[1] ?? '')
 
 export const parseBinding = (value: string): Binding =>
     value === '' ? [] : value.split(',').map(parseChord)

@@ -17,7 +17,7 @@ export default function SliderField({ field, onChange, value }: FieldProps) {
         <label className="block py-1">
             <span className="mb-1.5 flex items-baseline justify-between gap-3">
                 <span className="text-gold-300/90">{field.label}</span>
-                <span className="tabular-nums text-gold-400">
+                <span className="text-gold-400 tabular-nums">
                     {safe}
                     {unit ?? ''}
                 </span>

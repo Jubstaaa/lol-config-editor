@@ -1,4 +1,5 @@
 {
     "$schema": "https://unpkg.com/knip@6/schema.json",
-    "entry": ["src/main.tsx"]
+    "ignoreBinaries": ["tsc"],
+    "ignoreDependencies": ["eslint-plugin-jsx-a11y"]
 }

@@ -1,3 +1,4 @@
+import type { SettingRef } from '../settings/settings.types'
 import type { FieldDef } from './catalog.types'
 
 import {
@@ -97,10 +98,14 @@ const castTable = (
     ),
 })
 
-const plain = (label: string, entries: [string, string][]): HotkeyTable => ({
+const plain = (
+    label: string,
+    entries: [string, string][],
+    refOf: (key: string) => SettingRef = event
+): HotkeyTable => ({
     label,
     rows: entries.map(([key, name]) =>
-        SLOTS.map(slot => keybind(event(key), name, slot))
+        SLOTS.map(slot => keybind(refOf(key), name, slot))
     ),
 })
 
@@ -173,18 +178,17 @@ export const HOTKEY_GROUPS: HotkeyGroup[] = [
                 ['evtLevelSpell3', 'Level up spell 3'],
                 ['evtLevelSpell4', 'Level up spell 4'],
             ]),
-            {
-                label: 'HUD',
-                rows: [
+            plain(
+                'HUD',
+                [
                     ['evtHoldShowScoreBoard', 'Hold to show scoreboard'],
                     ['evtToggleDeathRecapShowcase', 'Toggle death recap'],
                     ['evtToggleFPSAndLatency', 'Toggle FPS and latency'],
                     ['evtToggleMouseClip', 'Toggle mouse clipping'],
                     ['evtTogglePlayerStats', 'Toggle player stats'],
-                ].map(([key, name]) =>
-                    SLOTS.map(slot => keybind(hudEvent(key), name, slot))
-                ),
-            },
+                ],
+                hudEvent
+            ),
             plain('Spectating and replays', [
                 ['evtToggleFogOfWar', 'Toggle fog of war'],
                 ['evtToggleObserverVisibility', 'Toggle observer visibility'],
@@ -245,15 +249,14 @@ export const HOTKEY_GROUPS: HotkeyGroup[] = [
                 ['evtShowCharacterMenu', 'Character menu'],
                 ['evtOnUIMouse4Pan', 'UI pan'],
             ]),
-            {
-                label: 'Item shop',
-                rows: [
+            plain(
+                'Item shop',
+                [
                     ['evtShopFocusSearch', 'Focus search'],
                     ['evtShopSwitchTabs', 'Switch tabs'],
-                ].map(([key, name]) =>
-                    SLOTS.map(slot => keybind(shopEvent(key), name, slot))
-                ),
-            },
+                ],
+                shopEvent
+            ),
         ],
     },
     {
