@@ -140,8 +140,9 @@ and every download needs its quarantine flag cleared. Run the `release` workflow
 from the Actions tab with the tag as its input; it adds the macOS assets to that
 release and merges the darwin entry into the manifest already there.
 
-The macOS build is not signed with an Apple developer certificate, so a
-downloaded `.dmg` needs its quarantine flag cleared:
+The macOS build is not signed with an Apple developer certificate. Compare
+`shasum -a 256` of the downloaded `.dmg` with the SHA-256 shown next to the asset
+on the release page, then clear its quarantine flag:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/LoL Config Editor.app"
