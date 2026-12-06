@@ -4,6 +4,7 @@ mod config;
 mod discovery;
 mod game;
 mod profiles;
+mod reporting;
 mod riot;
 mod switcher;
 mod vault;
@@ -15,6 +16,7 @@ use tauri::{AppHandle, Manager, State};
 
 use config::Answer;
 use profiles::Profile;
+use reporting::SettingsFile;
 use vault::Vault;
 
 /// The settings file this session is pointed at.
@@ -223,13 +225,37 @@ async fn switch_account(
     switcher::switch(&app, &folder, &vault.0, &id).await
 }
 
+#[tauri::command]
+fn error_reports(file: State<SettingsFile>) -> bool {
+    reporting::load(&file.0).send_error_reports
+}
+
+#[tauri::command]
+fn set_error_reports(file: State<SettingsFile>, on: bool) -> Answer<()> {
+    reporting::save(
+        &file.0,
+        &reporting::Settings {
+            send_error_reports: on,
+        },
+    )
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let context = tauri::generate_context!();
+    let settings_file = reporting::settings_file(&context.config().identifier);
+    let reporting = reporting::start(&reporting::load(&settings_file));
+    let mut builder = tauri::Builder::default();
+    if let Some(reporting) = &reporting {
+        builder = builder.plugin(reporting.plugin.clone());
+    }
+
+    builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Chosen::default())
+        .manage(SettingsFile(settings_file))
         .manage(Sessions(Vault::system()))
         .invoke_handler(tauri::generate_handler![
             find_config,
@@ -250,7 +276,9 @@ pub fn run() {
             delete_account,
             set_launch_league,
             switch_account,
+            error_reports,
+            set_error_reports,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

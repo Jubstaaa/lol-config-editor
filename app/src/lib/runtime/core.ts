@@ -30,6 +30,11 @@ export const setLock = (locked: boolean) =>
 
 export const inMatch = () => invoke<boolean>('in_match')
 
+export const errorReports = () => invoke<boolean>('error_reports')
+
+export const setErrorReports = (on: boolean) =>
+    invoke<null>('set_error_reports', { on })
+
 export const applyAndReconnect = (settings: PersistedSettings) =>
     invoke<boolean>('apply_and_reconnect', { settings })
 
