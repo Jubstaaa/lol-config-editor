@@ -71,6 +71,23 @@ session is plain text is Riot's own `RiotGamesPrivateSettings.yaml`, where the
 app restores it when you switch. Settings, profiles and account files are
 replaced atomically: written to a temporary file beside the target, then renamed.
 
+## Error reports
+
+Off unless you turn them on with **Error reports** in the top bar. The choice is
+kept in `settings.json` in the app's config folder and applies the next time the
+app opens.
+
+When on, a Rust panic or an error in the window sends a report to the
+maintainer's self-hosted [GlitchTip](https://glitchtip.com), through the
+official Sentry SDK and
+[`tauri-plugin-sentry`](https://github.com/getsentry/sentry-tauri). A report
+holds the error, where in the code it happened, and the app, Windows and
+webview versions. It never holds account names, sessions, settings, your user
+name or your home folder path, breadcrumbs or a memory dump;
+`app/src-tauri/src/reporting.rs` removes them before anything is sent. Builds
+without the `GLITCHTIP_DSN` variable, such as your own, have no address to send
+to.
+
 ## Development
 
 `bun run build:exe` builds a standalone exe without the installer.
@@ -83,20 +100,21 @@ folders, so they need no League install either.
 
 ### Where things live
 
-| Path                                            | What it is                                                                                     |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `app/src/lib/`                                  | the settings model: read, upsert, keybind parsing, the catalogue. Pure, and fully tested       |
-| `app/src/features/`                             | the editor — controls, hotkey tables, profiles, accounts, the match dialog                     |
-| `app/src/hooks/`                                | the editor session split into hooks: busy guard, settings file, profiles, match apply, updates |
-| `app/src/components/`                           | UI shared by several features: the modal every dialog is built on                              |
-| `app/src-tauri/src/discovery.rs`                | finding League's folder from Riot's own install record                                         |
-| `app/src-tauri/src/config.rs`                   | reading, writing and locking the settings file                                                 |
-| `app/src-tauri/src/profiles.rs`                 | named copies, kept in the app's own folder                                                     |
-| `app/src-tauri/src/riot/`                       | the Riot Client: `paths` (session file), `process` (closing), `lcu` (local API), launching     |
-| `app/src-tauri/src/game.rs`                     | the running match: detecting it, and applying mid-match with a reconnect                       |
-| `app/src-tauri/src/accounts.rs` / `switcher.rs` | saved accounts and their sessions, capture and switch                                          |
-| `app/src-tauri/src/vault.rs`                    | sealing saved sessions with a key from the system keychain                                     |
-| `app/src-tauri/src/atomic.rs`                   | replacing a file through a temporary file and a rename                                         |
+| Path                                            | What it is                                                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `app/src/lib/`                                  | the settings model: read, upsert, keybind parsing, the catalogue. Pure, and fully tested                      |
+| `app/src/features/`                             | the editor — controls, hotkey tables, profiles, accounts, the match dialog                                    |
+| `app/src/hooks/`                                | the editor session split into hooks: busy guard, settings file, profiles, match apply, updates, error reports |
+| `app/src/components/`                           | UI shared by several features: the modal every dialog is built on                                             |
+| `app/src-tauri/src/discovery.rs`                | finding League's folder from Riot's own install record                                                        |
+| `app/src-tauri/src/config.rs`                   | reading, writing and locking the settings file                                                                |
+| `app/src-tauri/src/profiles.rs`                 | named copies, kept in the app's own folder                                                                    |
+| `app/src-tauri/src/riot/`                       | the Riot Client: `paths` (session file), `process` (closing), `lcu` (local API), launching                    |
+| `app/src-tauri/src/game.rs`                     | the running match: detecting it, and applying mid-match with a reconnect                                      |
+| `app/src-tauri/src/accounts.rs` / `switcher.rs` | saved accounts and their sessions, capture and switch                                                         |
+| `app/src-tauri/src/vault.rs`                    | sealing saved sessions with a key from the system keychain                                                    |
+| `app/src-tauri/src/atomic.rs`                   | replacing a file through a temporary file and a rename                                                        |
+| `app/src-tauri/src/reporting.rs`                | the opt-in error reports: the saved choice and what is removed before sending                                 |
 
 The split is deliberate: CI has no League install, so everything that can be
 tested without one lives in `app/src/lib/` and never imports a Tauri command —
