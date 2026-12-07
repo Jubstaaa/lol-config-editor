@@ -1,7 +1,7 @@
 {
     "$schema": "https://schema.tauri.app/config/2",
     "productName": "LoL Config Editor",
-    "version": "2.0.0",
+    "version": "2.3.1",
     "identifier": "com.ilkerbalcilar.lolconfigeditor",
     "build": {
         "beforeDevCommand": "bun run dev",
