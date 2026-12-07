@@ -121,7 +121,7 @@ The Rust tests work on temporary folders, so they need no League install. `bun r
 
 ## Deployment
 
-Updates are signed with the project's own key, from the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Releases come from release-please: merging its release pull request sets the version in `app/package.json`, `tauri.conf.json`, `Cargo.toml` and `Cargo.lock` (`release-please-config.json`), writes `CHANGELOG.md` and opens a draft release with its tag. The tag runs `release.yml`, which builds Windows into the draft (installer and portable exe from one compilation) and then publishes it with `latest.json`, which installed copies read for updates.
+Updates are signed with the project's own key, from the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Releases come from release-please: merging its release pull request sets the version in `app/package.json`, `tauri.conf.json`, `Cargo.toml` and `Cargo.lock` (`release-please-config.json`), writes `app/CHANGELOG.md` and opens a draft release with its tag. The tag runs `release.yml`, which builds Windows into the draft (installer and portable exe from one compilation) and then publishes it with `latest.json`, which installed copies read for updates.
 
 macOS ships by hand: run the `release` workflow with the tag as input to add the macOS assets and merge the darwin entry into `latest.json`. The macOS build is not signed with an Apple certificate, so after checking `shasum -a 256` against the release page, the first install needs `xattr -dr com.apple.quarantine "/Applications/LoL Config Editor.app"`; updates installed by the app never get that flag.
 
