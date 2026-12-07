@@ -1,5 +1,8 @@
 import type { Profiles } from '@/hooks/use-profiles'
 
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+
 import ProfileList from './profile-list'
 
 interface ProfilePanelProps {
@@ -14,9 +17,8 @@ export default function ProfilePanel({ busy, profiles }: ProfilePanelProps) {
                 Profiles
             </h2>
 
-            <input
+            <Input
                 aria-label="Profile name"
-                className="border border-gold-600/40 bg-ink-800 px-2.5 py-1.5 text-gold-300 placeholder:text-gold-500 focus:border-gold-400"
                 onChange={pointer => {
                     profiles.rename(pointer.target.value)
                 }}
@@ -24,13 +26,13 @@ export default function ProfilePanel({ busy, profiles }: ProfilePanelProps) {
                 type="text"
                 value={profiles.name}
             />
-            <button
-                className="border border-gold-600/50 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400 disabled:opacity-50"
+            <Button
                 disabled={busy}
                 onClick={profiles.save}
-                type="button">
+                type="button"
+                variant="outline">
                 Save current settings
-            </button>
+            </Button>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
                 <ProfileList

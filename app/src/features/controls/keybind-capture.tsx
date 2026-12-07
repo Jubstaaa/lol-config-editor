@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Chord } from '@/lib/keybind/keybind'
 
 import Modal from '@/components/modal'
+import { Button } from '@/components/ui/button'
 import { labelOfChord } from '@/lib/keybind/keybind'
 import { orderTokens, tokenForButton, tokenForKey } from '@/lib/keybind/keys'
 
@@ -101,20 +102,20 @@ export default function KeybindCapture({
             </p>
 
             <div className="flex justify-center gap-2">
-                <button
-                    className="border border-gold-600/50 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400"
+                <Button
                     data-capture-action
                     onClick={onUnbind}
-                    type="button">
+                    type="button"
+                    variant="outline">
                     Unbind
-                </button>
-                <button
-                    className="border border-gold-600/30 px-3 py-1.5 text-xs text-gold-500 hover:border-gold-500"
+                </Button>
+                <Button
                     data-capture-action
                     onClick={onCancel}
-                    type="button">
+                    type="button"
+                    variant="secondary">
                     Cancel
-                </button>
+                </Button>
             </div>
             <p className="mt-3 text-[11px] text-gold-500">
                 Esc closes this without changing anything.

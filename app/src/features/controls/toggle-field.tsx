@@ -1,6 +1,12 @@
+import { useId } from 'react'
+
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+
 import type { FieldProps } from './controls.types'
 
 export default function ToggleField({ field, onChange, value }: FieldProps) {
+    const id = useId()
     const invert =
         field.control.kind === 'toggle' && field.control.invert === true
     const checked = invert ? value === '0' : value === '1'
@@ -10,32 +16,25 @@ export default function ToggleField({ field, onChange, value }: FieldProps) {
     }
 
     return (
-        <label className="group flex cursor-pointer items-start gap-2.5 py-1">
-            <input
+        <div className="flex items-start gap-2.5 py-1">
+            <Checkbox
                 checked={checked}
-                className="sr-only"
-                onChange={pointer => {
-                    handleChange(pointer.target.checked)
+                className="mt-px"
+                id={id}
+                onCheckedChange={next => {
+                    handleChange(next === true)
                 }}
-                type="checkbox"
             />
-            <span
-                aria-hidden
-                className={`mt-px grid size-4 shrink-0 place-items-center border transition-colors ${
-                    checked
-                        ? 'border-gold-400 bg-gold-400/20'
-                        : 'border-gold-600/50 bg-ink-800 group-hover:border-gold-500'
-                }`}>
-                {checked ? <span className="size-2 bg-gold-400" /> : null}
-            </span>
-            <span className="leading-snug text-gold-300/90">
+            <Label
+                className="block cursor-pointer text-[13px] leading-snug font-normal text-gold-300/90"
+                htmlFor={id}>
                 {field.label}
                 {field.hint ? (
                     <span className="block text-[11px] text-gold-500">
                         {field.hint}
                     </span>
                 ) : null}
-            </span>
-        </label>
+            </Label>
+        </div>
     )
 }

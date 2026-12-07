@@ -3,6 +3,13 @@ import { useState } from 'react'
 import type { FieldDef } from '@/lib/catalog/catalog.types'
 import type { HotkeyGroup, HotkeyTable } from '@/lib/catalog/hotkeys'
 
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from '@/components/ui/accordion'
+import { Button } from '@/components/ui/button'
 import { quickbind } from '@/lib/catalog/catalog.builders'
 import { CASTABLE, HOTKEY_GROUPS, quickbindFor } from '@/lib/catalog/hotkeys'
 
@@ -43,37 +50,19 @@ const Table = ({ table }: { table: HotkeyTable }) => (
     </div>
 )
 
-const Group = ({
-    group,
-    onToggle,
-    open,
-}: {
-    group: HotkeyGroup
-    onToggle: () => void
-    open: boolean
-}) => (
-    <section className="border border-gold-600/25">
-        <button
-            aria-expanded={open}
-            className="flex w-full items-center justify-between px-3 py-2 text-left hover:bg-ink-700/60"
-            onClick={onToggle}
-            type="button">
+const Group = ({ group }: { group: HotkeyGroup }) => (
+    <AccordionItem className="border border-gold-600/25" value={group.label}>
+        <AccordionTrigger className="items-center rounded-none px-3 py-2 hover:bg-ink-700/60 hover:no-underline **:data-[slot=accordion-trigger-icon]:text-gold-500">
             <span className="text-xs font-semibold tracking-[0.14em] text-gold-400 uppercase">
                 {group.label}
             </span>
-            <span aria-hidden className="text-gold-500">
-                {open ? '−' : '+'}
-            </span>
-        </button>
-
-        {open ? (
-            <div className="grid gap-6 border-t border-gold-600/20 p-3 lg:grid-cols-2">
-                {group.tables.map(table => (
-                    <Table key={table.label} table={table} />
-                ))}
-            </div>
-        ) : null}
-    </section>
+        </AccordionTrigger>
+        <AccordionContent className="grid gap-6 border-t border-gold-600/20 p-3 text-[13px] lg:grid-cols-2">
+            {group.tables.map(table => (
+                <Table key={table.label} table={table} />
+            ))}
+        </AccordionContent>
+    </AccordionItem>
 )
 
 const QuickCastAll = () => {
@@ -87,22 +76,22 @@ const QuickCastAll = () => {
     return (
         <div className="flex flex-wrap items-center gap-2">
             <span className="text-gold-500">Set every ability and item to</span>
-            <button
-                className="border border-gold-600/50 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400"
+            <Button
                 onClick={() => {
                     setAll('1')
                 }}
-                type="button">
+                type="button"
+                variant="outline">
                 Quick cast
-            </button>
-            <button
-                className="border border-gold-600/50 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400"
+            </Button>
+            <Button
                 onClick={() => {
                     setAll('0')
                 }}
-                type="button">
+                type="button"
+                variant="outline">
                 Normal cast
-            </button>
+            </Button>
         </div>
     )
 }
@@ -112,30 +101,20 @@ export default function HotkeysPanel() {
         HOTKEY_GROUPS.slice(0, 1).map(group => group.label)
     )
 
-    const toggle = (label: string) => {
-        setOpen(current =>
-            current.includes(label)
-                ? current.filter(item => item !== label)
-                : [...current, label]
-        )
-    }
-
     return (
         <div className="space-y-4">
+            <h2 className="sr-only">Hotkeys</h2>
             <QuickCastAll />
 
-            <div className="space-y-2">
+            <Accordion
+                className="space-y-2"
+                onValueChange={setOpen}
+                type="multiple"
+                value={open}>
                 {HOTKEY_GROUPS.map(group => (
-                    <Group
-                        group={group}
-                        key={group.label}
-                        onToggle={() => {
-                            toggle(group.label)
-                        }}
-                        open={open.includes(group.label)}
-                    />
+                    <Group group={group} key={group.label} />
                 ))}
-            </div>
+            </Accordion>
         </div>
     )
 }

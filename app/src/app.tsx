@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Toaster } from 'sonner'
 
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+
 import AppHeader from './features/editor/app-header'
 import HotkeysPanel from './features/editor/hotkeys-panel'
 import NoSettings from './features/editor/no-settings'
@@ -25,7 +27,6 @@ export default function App() {
         () => [{ id: HOTKEYS_TAB, label: 'Hotkeys' }, ...TABS],
         []
     )
-    const current = TABS.find(item => item.id === tab)
 
     if (!file.config) {
         return (
@@ -48,19 +49,31 @@ export default function App() {
                     onToggleLock={file.toggleLock}
                 />
 
-                <div className="flex min-h-0 flex-1">
-                    <TabNav current={tab} onSelect={setTab} tabs={tabs} />
+                <Tabs
+                    className="min-h-0 flex-1 gap-0"
+                    onValueChange={setTab}
+                    orientation="vertical"
+                    value={tab}>
+                    <TabNav tabs={tabs} />
 
                     <main className="min-w-0 flex-1 overflow-y-auto p-5">
-                        {current ? (
-                            <SettingsEditor tab={current} />
-                        ) : (
+                        <TabsContent
+                            className="text-[13px]"
+                            value={HOTKEYS_TAB}>
                             <HotkeysPanel />
-                        )}
+                        </TabsContent>
+                        {TABS.map(item => (
+                            <TabsContent
+                                className="text-[13px]"
+                                key={item.id}
+                                value={item.id}>
+                                <SettingsEditor tab={item} />
+                            </TabsContent>
+                        ))}
                     </main>
 
                     <ProfilePanel busy={busy} profiles={profiles} />
-                </div>
+                </Tabs>
             </div>
 
             {match.dialogOpen ? (

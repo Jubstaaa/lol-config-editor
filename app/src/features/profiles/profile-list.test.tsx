@@ -24,7 +24,9 @@ describe('deleting a profile', () => {
     it('asks in a dialog that starts on Cancel', () => {
         renderList()
         expect(
-            screen.getByRole('dialog', { name: /delete the profile ranked/i })
+            screen.getByRole('alertdialog', {
+                name: /delete the profile ranked/i,
+            })
         ).toBeTruthy()
         expect(document.activeElement).toBe(
             screen.getByRole('button', { name: 'Cancel' })
@@ -36,7 +38,7 @@ describe('deleting a profile', () => {
         fireEvent.keyDown(document.activeElement ?? document.body, {
             key: 'Escape',
         })
-        expect(screen.queryByRole('dialog')).toBeNull()
+        expect(screen.queryByRole('alertdialog')).toBeNull()
         expect(onDelete).not.toHaveBeenCalled()
     })
 })
