@@ -34,17 +34,23 @@ jobs:
           toolchain: stable
       - run: bun install --frozen-lockfile
         working-directory: app
-      - name: Stamp the version from the tag
+      - name: Find the draft release-please opened for this tag
+        id: draft
+        shell: bash
         env:
-          TAG: ${{ github.ref_name }}
-        run: bun run scripts/set-version.ts "$TAG"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 10); do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\" and .draft) | .id")
+            [ -n "$id" ] && break
+            sleep 6
+          done
+          [ -n "$id" ] || { echo "::error::no draft release for $GITHUB_REF_NAME"; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         with:
           projectPath: app
-          tagName: ${{ github.ref_name }}
-          releaseName: LoL Config Editor ${{ github.ref_name }}
-          releaseDraft: false
-          prerelease: false
+          releaseId: ${{ steps.draft.outputs.id }}
           includeUpdaterJson: true
           args: --bundles nsis
         env:
@@ -65,6 +71,15 @@ jobs:
           $portable = "LoL-Config-Editor-$env:TAG-portable-x64.exe"
           Copy-Item $found[0].FullName $portable
           gh release upload "$env:TAG" $portable --clobber
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
+        run: |
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -f "name=LoL Config Editor $GITHUB_REF_NAME" -F draft=false -f make_latest=true > /dev/null
 
   macos:
     name: macOS arm64
@@ -91,10 +106,6 @@ jobs:
           targets: aarch64-apple-darwin
       - run: bun install --frozen-lockfile
         working-directory: app
-      - name: Stamp the version from the tag
-        env:
-          TAG: ${{ inputs.tag }}
-        run: bun run scripts/set-version.ts "$TAG"
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         with:
           projectPath: app
