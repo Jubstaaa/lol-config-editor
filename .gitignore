@@ -9,3 +9,4 @@ app/src-tauri/icons/ios/
 .env.*
 .mcp.json
 .claude
+*.tsbuildinfo
