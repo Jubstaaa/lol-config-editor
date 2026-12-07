@@ -2,6 +2,8 @@ import { useState } from 'react'
 
 import type { Account } from '@/lib/runtime/core.types'
 
+import { Button } from '@/components/ui/button'
+
 interface AccountActionsProps {
     account: Account
     busy: boolean
@@ -19,36 +21,37 @@ export default function AccountActions({
 
     return (
         <div className="flex flex-wrap gap-2">
-            <button
-                className="border border-gold-600/40 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400 disabled:opacity-50"
+            <Button
                 disabled={busy}
                 onClick={() => {
                     onRecapture(account.id)
                 }}
                 title="Save the Riot Client session again — sign in to this account first"
-                type="button">
+                type="button"
+                variant="outline">
                 Re-capture session
-            </button>
+            </Button>
             {confirmDelete ? (
-                <button
-                    className="border border-danger-400/60 px-3 py-1.5 text-xs text-danger-400 hover:bg-danger-400/10 disabled:opacity-50"
+                <Button
                     disabled={busy}
                     onClick={() => {
                         onDelete(account.id)
                     }}
-                    type="button">
+                    type="button"
+                    variant="destructive">
                     Really delete?
-                </button>
+                </Button>
             ) : (
-                <button
-                    className="border border-gold-600/30 px-3 py-1.5 text-xs text-gold-500 hover:border-danger-400/60 hover:text-danger-400 disabled:opacity-50"
+                <Button
+                    className="hover:border-danger-400/60 hover:text-danger-400"
                     disabled={busy}
                     onClick={() => {
                         setConfirmDelete(true)
                     }}
-                    type="button">
+                    type="button"
+                    variant="secondary">
                     Delete
-                </button>
+                </Button>
             )}
         </div>
     )

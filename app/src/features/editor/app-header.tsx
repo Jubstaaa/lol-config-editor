@@ -1,6 +1,7 @@
 import type { Guard } from '@/hooks/use-busy-guard'
 import type { Located } from '@/lib/runtime/core.types'
 
+import { Button } from '@/components/ui/button'
 import { useErrorReports } from '@/hooks/use-error-reports'
 
 import AccountSwitcher from '../accounts/account-switcher'
@@ -37,30 +38,26 @@ export default function AppHeader({
 
             <div className="flex shrink-0 items-center gap-2">
                 <AccountSwitcher busy={busy} guard={guard} />
-                <button
+                <Button
                     aria-pressed={reports.on}
-                    className="border border-gold-600/40 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400"
                     onClick={reports.toggle}
                     title="Send crash and error reports to the maintainer. No account, file or machine details are sent."
-                    type="button">
+                    type="button"
+                    variant="outline">
                     {reports.on ? 'Error reports: On' : 'Error reports: Off'}
-                </button>
-                <button
+                </Button>
+                <Button
                     aria-pressed={located?.locked ?? false}
-                    className="border border-gold-600/40 px-3 py-1.5 text-xs text-gold-300 hover:border-gold-400 disabled:opacity-50"
                     disabled={busy}
                     onClick={onToggleLock}
                     title="League rewrites this file when it exits. Locking it keeps your settings."
-                    type="button">
+                    type="button"
+                    variant="outline">
                     {located?.locked ? 'Locked' : 'Unlocked'}
-                </button>
-                <button
-                    className="border border-gold-400 bg-gold-400/15 px-3 py-1.5 text-xs text-gold-300 hover:bg-gold-400/25 disabled:opacity-50"
-                    disabled={busy}
-                    onClick={onApply}
-                    type="button">
+                </Button>
+                <Button disabled={busy} onClick={onApply} type="button">
                     Apply to League
-                </button>
+                </Button>
             </div>
         </header>
     )

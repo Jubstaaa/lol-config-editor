@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @theme {
     --color-ink-900: #070d18;
@@ -13,6 +15,26 @@
     --color-teal-400: #0ac8b9;
     --color-danger-400: #e0534d;
 
+    --color-background: var(--color-ink-900);
+    --color-foreground: var(--color-gold-300);
+    --color-card: var(--color-ink-800);
+    --color-card-foreground: var(--color-gold-300);
+    --color-popover: var(--color-ink-800);
+    --color-popover-foreground: var(--color-gold-300);
+    --color-primary: var(--color-gold-400);
+    --color-primary-foreground: var(--color-ink-900);
+    --color-secondary: var(--color-ink-700);
+    --color-secondary-foreground: var(--color-gold-300);
+    --color-muted: var(--color-ink-700);
+    --color-muted-foreground: var(--color-gold-500);
+    --color-accent: var(--color-ink-700);
+    --color-accent-foreground: var(--color-gold-300);
+    --color-destructive: var(--color-danger-400);
+    --color-border: color-mix(in oklab, var(--color-gold-600) 40%, transparent);
+    --color-input: color-mix(in oklab, var(--color-gold-600) 40%, transparent);
+    --color-ring: var(--color-gold-400);
+
+    --font-heading: var(--font-sans);
     --font-sans:
         'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }

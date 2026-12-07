@@ -2,11 +2,15 @@ import { clearMocks, mockIPC } from '@tauri-apps/api/mocks'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 // @vitest-environment jsdom
 import axe from 'axe-core'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { configMocks, mockResizeObserver } from 'jsdom-testing-mocks'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import fixture from '../test/fixtures/persisted-settings.fixture.json'
 import App from './app'
 import { TABS } from './lib/catalog/catalog'
+
+configMocks({ afterAll, afterEach })
+mockResizeObserver()
 
 const replies: Record<string, unknown> = {
     'find_config': {
@@ -53,12 +57,12 @@ describe('the editor, for assistive technology', () => {
         await screen.findByRole('button', { name: 'Apply to League' })
 
         for (const tab of TABS) {
-            fireEvent.click(screen.getByRole('button', { name: tab.label }))
+            fireEvent.mouseDown(screen.getByRole('tab', { name: tab.label }))
             expect(
                 screen
-                    .getByRole('button', { name: tab.label })
-                    .getAttribute('aria-current')
-            ).toBe('page')
+                    .getByRole('tab', { name: tab.label })
+                    .getAttribute('aria-selected')
+            ).toBe('true')
             expect(await audit(), tab.label).toEqual([])
         }
     })

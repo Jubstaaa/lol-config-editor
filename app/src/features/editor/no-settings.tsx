@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+
 interface NoSettingsProps {
     busy: boolean
     onPick: () => void
@@ -16,13 +18,14 @@ export default function NoSettings({ busy, onPick, ready }: NoSettingsProps) {
                         ? 'No League settings found on this machine. Point the app at your League of Legends folder.'
                         : 'Looking for your League of Legends folder…'}
                 </p>
-                <button
-                    className="border border-gold-600/50 px-4 py-2 text-gold-300 hover:border-gold-400 disabled:opacity-50"
+                <Button
                     disabled={busy}
                     onClick={onPick}
-                    type="button">
+                    size="lg"
+                    type="button"
+                    variant="outline">
                     Choose the folder
-                </button>
+                </Button>
                 <p className="text-[11px] text-gold-500">
                     League writes its settings only after you have played at
                     least one game.

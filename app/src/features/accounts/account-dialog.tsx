@@ -3,6 +3,8 @@ import { useState } from 'react'
 import type { Account, AccountEdit } from '@/lib/runtime/core.types'
 
 import Modal from '@/components/modal'
+import TextField from '@/components/text-field'
+import { Button } from '@/components/ui/button'
 
 import AccountActions from './account-actions'
 import { accountName } from './accounts'
@@ -16,9 +18,6 @@ interface AccountDialogProps {
     onRecapture: (id: string) => void
     onSave: (edit: AccountEdit) => void
 }
-
-const fieldClass =
-    'w-full border border-gold-600/40 bg-ink-900 px-2.5 py-1.5 text-gold-300 placeholder:text-gold-500 focus:border-gold-400'
 
 export default function AccountDialog({
     account,
@@ -66,32 +65,20 @@ export default function AccountDialog({
                     )}
                 </Modal.Description>
 
-                <label className="block space-y-1 text-[11px] text-gold-500">
-                    <span>Label</span>
-                    <input
-                        className={fieldClass}
-                        onChange={event => {
-                            setLabel(event.target.value)
-                        }}
-                        placeholder="Main, Smurf…"
-                        type="text"
-                        value={label}
-                    />
-                </label>
+                <TextField
+                    label="Label"
+                    onChange={setLabel}
+                    placeholder="Main, Smurf…"
+                    value={label}
+                />
 
                 {account ? (
-                    <label className="block space-y-1 text-[11px] text-gold-500">
-                        <span>Region</span>
-                        <input
-                            className={fieldClass}
-                            onChange={event => {
-                                setRegion(event.target.value)
-                            }}
-                            placeholder="EUW, NA, KR…"
-                            type="text"
-                            value={region}
-                        />
-                    </label>
+                    <TextField
+                        label="Region"
+                        onChange={setRegion}
+                        placeholder="EUW, NA, KR…"
+                        value={region}
+                    />
                 ) : null}
 
                 {account ? (
@@ -104,18 +91,15 @@ export default function AccountDialog({
                 ) : null}
 
                 <div className="flex justify-end gap-2 pt-1">
-                    <button
-                        className="border border-gold-600/30 px-3 py-1.5 text-xs text-gold-500 hover:border-gold-500"
+                    <Button
                         onClick={onCancel}
-                        type="button">
+                        type="button"
+                        variant="secondary">
                         Cancel
-                    </button>
-                    <button
-                        className="border border-gold-400 bg-gold-400/15 px-3 py-1.5 text-xs text-gold-300 hover:bg-gold-400/25 disabled:opacity-50"
-                        disabled={busy}
-                        type="submit">
+                    </Button>
+                    <Button disabled={busy} type="submit">
                         {account ? 'Save' : 'Save signed-in account'}
-                    </button>
+                    </Button>
                 </div>
             </form>
         </Modal>
