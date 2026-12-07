@@ -14,6 +14,28 @@ the PC picks them up.
 > It cannot update itself, and it still keeps settings in AppData rather than
 > beside the binary.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    ui[React editor in Tauri] --> lib[Settings model app/src/lib]
+    ui -->|invoke| rust[Rust core]
+    rust --> config[config.rs: PersistedSettings.json, lock]
+    rust --> profiles[profiles.rs]
+    rust --> accounts[accounts, switcher, vault]
+    accounts --> keychain[OS keychain]
+    rust --> riot[riot: session file, process, LCU API]
+    rust --> game[game.rs: running match, reconnect]
+    riot --> client[Riot Client and League]
+```
+
+The settings model (reading, upserting, keybind parsing, the catalogue of every setting and its default) is TypeScript in `app/src/lib/`. The Rust side finds League from Riot's install record, reads, writes and locks the settings file, keeps profiles and saved sessions, and talks to the Riot Client.
+
+- CI has no League install, so everything testable without one lives in `app/src/lib/` and never imports a Tauri command, apart from the thin `invoke` wrappers in `lib/runtime/`.
+- `app/test/fixtures/persisted-settings.fixture.json` is a real config the game wrote; a control pointed at a key League does not have fails the build instead of silently doing nothing.
+- Saved sessions are bearer credentials, so they are sealed with ChaCha20-Poly1305 under a random key kept only in the OS keychain.
+- Settings, profiles and account files are replaced atomically through a temporary file and a rename.
+
 ## Getting started
 
 ```bash
@@ -90,88 +112,18 @@ to.
 
 ## Development
 
-`bun run build:exe` builds a standalone exe without the installer.
-
-The front end runs the shared `@jubstaa/config` checks: `bun run format:check`,
-`lint` (ESLint), `typecheck`, `test`, `knip`, `jscpd` and `depcruise`. The Rust side
-wants `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
-`cargo test`; its tests sit at the bottom of each module and work on temporary
-folders, so they need no League install either.
-
-### Where things live
-
-| Path                                            | What it is                                                                                                    |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `app/src/lib/`                                  | the settings model: read, upsert, keybind parsing, the catalogue. Pure, and fully tested                      |
-| `app/src/features/`                             | the editor — controls, hotkey tables, profiles, accounts, the match dialog                                    |
-| `app/src/hooks/`                                | the editor session split into hooks: busy guard, settings file, profiles, match apply, updates, error reports |
-| `app/src/components/`                           | UI shared by several features: the modal every dialog is built on                                             |
-| `app/src-tauri/src/discovery.rs`                | finding League's folder from Riot's own install record                                                        |
-| `app/src-tauri/src/config.rs`                   | reading, writing and locking the settings file                                                                |
-| `app/src-tauri/src/profiles.rs`                 | named copies, kept in the app's own folder                                                                    |
-| `app/src-tauri/src/riot/`                       | the Riot Client: `paths` (session file), `process` (closing), `lcu` (local API), launching                    |
-| `app/src-tauri/src/game.rs`                     | the running match: detecting it, and applying mid-match with a reconnect                                      |
-| `app/src-tauri/src/accounts.rs` / `switcher.rs` | saved accounts and their sessions, capture and switch                                                         |
-| `app/src-tauri/src/vault.rs`                    | sealing saved sessions with a key from the system keychain                                                    |
-| `app/src-tauri/src/atomic.rs`                   | replacing a file through a temporary file and a rename                                                        |
-| `app/src-tauri/src/reporting.rs`                | the opt-in error reports: the saved choice and what is removed before sending                                 |
-
-The split is deliberate: CI has no League install, so everything that can be
-tested without one lives in `app/src/lib/` and never imports a Tauri command —
-except `lib/runtime/`, the thin typed wrappers around `invoke` and the plugins.
-`app/test/fixtures/persisted-settings.fixture.json` is a real config the game wrote,
-and the tests check the catalogue against it — a control pointed at a key League
-does not have fails the build rather than silently doing nothing.
-
-### Trying a branch on Windows
-
-To test a change on a real League install before it ships, run the
-`windows test build` workflow from the Actions tab (or
-`gh workflow run windows-test.yml --ref <branch>`). It builds that branch's exe
-and attaches it to the run as an artifact for a week. Nothing is published, and
-the exe is unsigned, so SmartScreen asks once before it runs.
-
-### Releasing
-
-Updates are signed with the project's own key, separate from any Apple or
-Windows signing. Two repository secrets are needed once:
-
-- `TAURI_SIGNING_PRIVATE_KEY` — the contents of the private key
-- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — empty, unless the key was given one
-
-Then tagging ships Windows:
-
 ```bash
-git tag v2.0.0 && git push origin v2.0.0
+cd app && bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise
+cd app/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-`release.yml` builds it, stamps the version from the tag into `package.json`,
-`tauri.conf.json` and `Cargo.toml`, and publishes the release with `latest.json`
-— which is what installed copies read to find the update.
+The Rust tests work on temporary folders, so they need no League install. `bun run build:exe` builds a standalone exe without the installer. To try a branch on a real Windows install, run `gh workflow run windows-test.yml --ref <branch>`; the unsigned exe is attached to the run as an artifact for a week.
 
-The Windows job also uploads the standalone binary NSIS would otherwise wrap, as
-`LoL-Config-Editor-<tag>-portable-x64.exe`. Nothing extra is built for it; the
-installer and the portable download are the same compilation.
+## Deployment
 
-macOS ships by hand, because the build is not signed with an Apple certificate
-and every download needs its quarantine flag cleared. Run the `release` workflow
-from the Actions tab with the tag as its input; it adds the macOS assets to that
-release and merges the darwin entry into the manifest already there.
+Updates are signed with the project's own key, from the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Pushing a tag (`git tag v2.0.0 && git push origin v2.0.0`) runs `release.yml`, which stamps the version, builds Windows (installer and portable exe from one compilation) and publishes the release with `latest.json`, which installed copies read for updates.
 
-The macOS build is not signed with an Apple developer certificate. Compare
-`shasum -a 256` of the downloaded `.dmg` with the SHA-256 shown next to the asset
-on the release page, then clear its quarantine flag:
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/LoL Config Editor.app"
-```
-
-Updates installed by the app itself do not go through the browser and never pick
-up that flag, so this only applies to the first install.
-
-### Built with
-
-[Tauri 2](https://tauri.app), React 19, Tailwind v4, and Bun.
+macOS ships by hand: run the `release` workflow with the tag as input to add the macOS assets and merge the darwin entry into `latest.json`. The macOS build is not signed with an Apple certificate, so after checking `shasum -a 256` against the release page, the first install needs `xattr -dr com.apple.quarantine "/Applications/LoL Config Editor.app"`; updates installed by the app never get that flag.
 
 ## License
 
