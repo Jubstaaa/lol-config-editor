@@ -38,6 +38,8 @@ The settings model (reading, upserting, keybind parsing, the catalogue of every 
 
 ## Getting started
 
+The app runs on the host with Bun and rustup, because a container cannot open a desktop window; rustup installs the Rust version pinned in `rust-toolchain.toml` on first use. This is the one step outside Docker.
+
 ```bash
 cd app && bun install && bun run tauri dev
 ```
@@ -112,9 +114,16 @@ to.
 
 ## Development
 
+The checks need Docker only.
+
 ```bash
-cd app && bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise
-cd app/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+docker compose up --watch
+```
+
+This installs the frontend dependencies inside the container and runs the frontend tests in watch mode. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build, then `cargo fmt`, `cargo clippy` and `cargo test` against the Linux build of the crate) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+
+```bash
+docker compose run --rm dev bun run verify
 ```
 
 The Rust tests work on temporary folders, so they need no League install. `bun run build:exe` builds a standalone exe without the installer. To try a branch on a real Windows install, run `gh workflow run windows-test.yml --ref <branch>`; the unsigned exe is attached to the run as an artifact for a week.
