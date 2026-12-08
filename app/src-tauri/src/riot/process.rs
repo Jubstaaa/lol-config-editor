@@ -8,12 +8,8 @@ use super::paths::lockfile;
 use crate::config::Answer;
 
 /// The game itself, as opposed to the League client around it.
-#[cfg(target_os = "windows")]
 pub const GAME: &str = "League of Legends.exe";
-#[cfg(not(target_os = "windows"))]
-pub const GAME: &str = "League of Legends";
 
-#[cfg(target_os = "windows")]
 const PROCESSES: &[&str] = &[
     GAME,
     "LeagueClientUxRender.exe",
@@ -25,17 +21,6 @@ const PROCESSES: &[&str] = &[
     "RiotClientUx.exe",
     "RiotClientCrashHandler.exe",
     "RiotClientServices.exe",
-];
-
-#[cfg(not(target_os = "windows"))]
-const PROCESSES: &[&str] = &[
-    GAME,
-    "LeagueClientUxHelper",
-    "LeagueClientUx",
-    "LeagueClient",
-    "Riot Client Helper",
-    "Riot Client",
-    "RiotClientServices",
 ];
 
 fn snapshot() -> Option<System> {
@@ -88,15 +73,19 @@ pub async fn close_all() -> Answer<()> {
     Ok(())
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
     fn stand_in(name: &str) -> (tempfile::TempDir, std::process::Child) {
         let folder = tempfile::tempdir().unwrap();
         let copy = folder.path().join(name);
-        std::fs::copy("/bin/sleep", &copy).unwrap();
-        let child = std::process::Command::new(&copy).arg("60").spawn().unwrap();
+        std::fs::copy(r"C:\Windows\System32\PING.EXE", &copy).unwrap();
+        let child = std::process::Command::new(&copy)
+            .args(["-n", "60", "127.0.0.1"])
+            .stdout(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
         (folder, child)
     }
 
@@ -111,12 +100,8 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(
-        target_os = "linux",
-        ignore = "Linux truncates process names to 15 characters; the app ships for macOS and Windows"
-    )]
     fn a_process_is_found_by_name_ignoring_case_and_then_closed() {
-        let name = format!("lce-test-a-long-process-name-{}", std::process::id());
+        let name = format!("lce-test-a-long-process-name-{}.exe", std::process::id());
         let (_folder, mut child) = stand_in(&name);
         let upper = name.to_uppercase();
 

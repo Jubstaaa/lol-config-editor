@@ -5,8 +5,7 @@ FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09
 
 FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS dev
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential file git libayatana-appindicator3-dev \
-    librsvg2-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev pkg-config \
+    && apt-get install -y --no-install-recommends gcc gcc-mingw-w64-x86-64 git libc6-dev \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
@@ -19,7 +18,7 @@ RUN rustup toolchain install \
     && install -d "$CARGO_HOME/registry" \
     && chown -R dev:dev "$CARGO_HOME" \
     && install -d -o dev -g dev /app/app/node_modules /cargo-target
-ENV CARGO_TARGET_DIR=/cargo-target
+ENV CARGO_BUILD_TARGET=x86_64-pc-windows-gnu CARGO_TARGET_DIR=/cargo-target
 WORKDIR /app/app
 USER dev
 ENTRYPOINT ["sh", "-c", "bun install --frozen-lockfile && exec \"$@\"", "--"]

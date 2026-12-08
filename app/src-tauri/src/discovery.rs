@@ -2,39 +2,25 @@
 
 use std::path::{Path, PathBuf};
 
-/// Riot's own record of what it installed where. The launcher writes it on both
-/// platforms, so it beats guessing at `C:\Riot Games` — which is only the
-/// default, and wrong for anyone who installed to another drive.
-fn installs_record() -> PathBuf {
-    if cfg!(target_os = "windows") {
-        PathBuf::from(r"C:\ProgramData\Riot Games\RiotClientInstalls.json")
-    } else {
-        PathBuf::from("/Users/Shared/Riot Games/RiotClientInstalls.json")
-    }
-}
+/// Riot's own record of what it installed where. It beats guessing at
+/// `C:\Riot Games`, which is only the default, and wrong for anyone who
+/// installed to another drive.
+const INSTALLS_RECORD: &str = r"C:\ProgramData\Riot Games\RiotClientInstalls.json";
 
 /// The well-known install locations, tried only when Riot's record is missing.
-fn fallbacks() -> Vec<PathBuf> {
-    if cfg!(target_os = "windows") {
-        vec![
-            PathBuf::from(r"C:\Riot Games\League of Legends"),
-            PathBuf::from(r"D:\Riot Games\League of Legends"),
-        ]
-    } else {
-        vec![PathBuf::from(
-            "/Applications/League of Legends.app/Contents/LoL",
-        )]
-    }
-}
+const FALLBACKS: [&str; 2] = [
+    r"C:\Riot Games\League of Legends",
+    r"D:\Riot Games\League of Legends",
+];
 
-/// `.../LeagueClient.app` and `.../LeagueClient.exe` both sit directly in the
-/// game folder, so the folder is the entry's parent.
+/// `LeagueClient.exe` sits directly in the game folder, so the folder is the
+/// entry's parent.
 fn game_root_of(client: &str) -> Option<PathBuf> {
     Path::new(client).parent().map(Path::to_path_buf)
 }
 
 fn read_record() -> Option<serde_json::Value> {
-    let body = std::fs::read_to_string(installs_record()).ok()?;
+    let body = std::fs::read_to_string(INSTALLS_RECORD).ok()?;
     serde_json::from_str(&body).ok()
 }
 
@@ -77,7 +63,10 @@ pub fn settings_in(root: &Path) -> Option<PathBuf> {
 pub fn find_all() -> Vec<PathBuf> {
     let mut found: Vec<PathBuf> = Vec::new();
 
-    for root in roots_from_record().into_iter().chain(fallbacks()) {
+    for root in roots_from_record()
+        .into_iter()
+        .chain(FALLBACKS.map(PathBuf::from))
+    {
         if let Some(path) = settings_in(&root) {
             if !found.contains(&path) {
                 found.push(path);
@@ -130,8 +119,8 @@ mod tests {
     #[test]
     fn the_game_folder_is_the_client_executable_s_parent() {
         assert_eq!(
-            game_root_of("/Games/League of Legends/LeagueClient.app"),
-            Some(PathBuf::from("/Games/League of Legends"))
+            game_root_of(r"E:\Games\League of Legends\LeagueClient.exe"),
+            Some(PathBuf::from(r"E:\Games\League of Legends"))
         );
     }
 }

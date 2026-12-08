@@ -3,17 +3,10 @@ name: release
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing tag to build and publish the macOS build for (e.g. v2.0.0)
-        required: true
-        type: string
 
 jobs:
   windows:
     name: Windows x64
-    if: github.event_name == 'push'
     runs-on: windows-latest
     permissions:
       contents: write
@@ -52,7 +45,6 @@ jobs:
           projectPath: app
           releaseId: ${{ steps.draft.outputs.id }}
           includeUpdaterJson: true
-          args: --bundles nsis
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GLITCHTIP_DSN: ${{ vars.GLITCHTIP_DSN }}
@@ -80,43 +72,3 @@ jobs:
         run: |
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
             -f "name=LoL Config Editor $GITHUB_REF_NAME" -F draft=false -f make_latest=true > /dev/null
-
-  macos:
-    name: macOS arm64
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ inputs.tag }}
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: app/package.json
-          no-cache: true
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
-        with:
-          toolchain: stable
-          targets: aarch64-apple-darwin
-      - run: bun install --frozen-lockfile
-        working-directory: app
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
-        with:
-          projectPath: app
-          tagName: ${{ inputs.tag }}
-          releaseName: LoL Config Editor ${{ inputs.tag }}
-          releaseDraft: false
-          prerelease: false
-          includeUpdaterJson: true
-          args: --target aarch64-apple-darwin --bundles app,dmg
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GLITCHTIP_DSN: ${{ vars.GLITCHTIP_DSN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}

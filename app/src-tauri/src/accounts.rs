@@ -269,21 +269,6 @@ mod tests {
         assert!(delete(folder.path(), "a1").is_err());
     }
 
-    #[cfg(unix)]
-    #[test]
-    fn a_saved_session_is_readable_only_by_this_user() {
-        use std::os::unix::fs::PermissionsExt;
-
-        let folder = tempfile::tempdir().unwrap();
-        write_snapshot(folder.path(), &Vault::unsealed(), "a1", "ssid: x").unwrap();
-
-        let mode = std::fs::metadata(snapshot_path(folder.path(), "a1").unwrap())
-            .unwrap()
-            .permissions()
-            .mode();
-        assert_eq!(mode & 0o777, 0o600);
-    }
-
     #[test]
     fn a_snapshot_reads_back_and_a_missing_one_is_none() {
         let folder = tempfile::tempdir().unwrap();
