@@ -22,7 +22,9 @@
         "preview": "vite preview",
         "tauri": "tauri",
         "test": "vitest run",
-        "typecheck": "tsc -b --noEmit"
+        "test:watch": "vitest --watch",
+        "typecheck": "tsc -b --noEmit",
+        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build && cargo fmt --manifest-path src-tauri/Cargo.toml --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml --locked"
     },
     "dependencies": {
         "@tauri-apps/api": "^2.12",
@@ -59,6 +61,7 @@
         "jsdom": "^31.0.1",
         "jsdom-testing-mocks": "^1.16.0",
         "knip": "^6.49.0",
+        "lefthook": "^2.3.2",
         "prettier": "^3.10.1",
         "shadcn": "^4.24.1",
         "tailwindcss": "^4.3.5",

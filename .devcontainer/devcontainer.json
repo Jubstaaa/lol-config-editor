@@ -1,0 +1,6 @@
+{
+    "name": "lol-config-editor",
+    "dockerComposeFile": "../compose.yaml",
+    "service": "dev",
+    "workspaceFolder": "/app"
+}

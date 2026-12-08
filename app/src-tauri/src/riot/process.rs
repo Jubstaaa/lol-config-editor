@@ -111,6 +111,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        target_os = "linux",
+        ignore = "Linux truncates process names to 15 characters; the app ships for macOS and Windows"
+    )]
     fn a_process_is_found_by_name_ignoring_case_and_then_closed() {
         let name = format!("lce-test-a-long-process-name-{}", std::process::id());
         let (_folder, mut child) = stand_in(&name);

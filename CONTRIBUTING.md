@@ -16,20 +16,18 @@ machine will not be merged: they put players' accounts at risk.
 
 ## Setting up
 
-```bash
-cd app && bun install && bun run tauri dev
-```
+Follow [Development](README.md#development) in the README: the checks run in
+Docker, and only `tauri dev` needs Bun and rustup on the host.
 
 The README's [Where things live](README.md#where-things-live) table says which
 file does what.
 
 ## Before opening a pull request
 
-Run the same checks CI runs:
+Run the same checks CI runs (the lefthook `pre-push` hook also runs them):
 
 ```bash
-cd app && bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise
-cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+docker compose run --rm dev bun run verify
 ```
 
 - Keep anything that can be tested without League in `app/src/lib/`, with tests
