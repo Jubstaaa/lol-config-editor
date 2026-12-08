@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.0.0](https://github.com/Jubstaaa/lol-config-editor/compare/v2.4.0...v3.0.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* ship for Windows only ([#75](https://github.com/Jubstaaa/lol-config-editor/issues/75))
+
+### Features
+
+* run local development in Docker ([#72](https://github.com/Jubstaaa/lol-config-editor/issues/72)) ([711ce26](https://github.com/Jubstaaa/lol-config-editor/commit/711ce26ca0d5b6fd1865cd6f6d02fb03d25403ee))
+* ship for Windows only ([#75](https://github.com/Jubstaaa/lol-config-editor/issues/75)) ([2e5cfb3](https://github.com/Jubstaaa/lol-config-editor/commit/2e5cfb3a84db7d9628dd08fde58dad176e6ac376))
+
 ## [2.4.0](https://github.com/Jubstaaa/lol-config-editor/compare/v2.3.1...v2.4.0) (2026-12-07)
 
 
