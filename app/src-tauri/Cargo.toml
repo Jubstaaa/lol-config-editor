@@ -30,9 +30,4 @@ sysinfo = { version = "0.40.4", default-features = false, features = ["system"] 
 sentry = { version = "0.49", default-features = false, features = ["backtrace", "contexts", "panic", "reqwest", "rustls"] }
 tauri-plugin-sentry = { version = "0.9", default-features = false }
 dirs = "6"
-
-[target.'cfg(target_os = "macos")'.dependencies]
-apple-native-keyring-store = { version = "1.0.3", default-features = false, features = ["keychain"] }
-
-[target."cfg(windows)".dependencies]
 windows-native-keyring-store = "1.1.0"

@@ -7,12 +7,12 @@ Useful if you play on several accounts, share a machine, or want a different
 setup for ranked and for ARAM. Settings apply per machine, so every account on
 the PC picks them up.
 
-> Windows and macOS. Updates install themselves — the app checks on startup and
+> Windows only. Updates install themselves — the app checks on startup and
 > offers the new version.
 >
-> Windows releases also carry a portable `.exe` that runs without installing.
-> It cannot update itself, and it still keeps settings in AppData rather than
-> beside the binary.
+> Releases also carry a portable `.exe` that runs without installing. It cannot
+> update itself, and it still keeps settings in AppData rather than beside the
+> binary.
 
 ## Architecture
 
@@ -23,7 +23,7 @@ flowchart LR
     rust --> config[config.rs: PersistedSettings.json, lock]
     rust --> profiles[profiles.rs]
     rust --> accounts[accounts, switcher, vault]
-    accounts --> keychain[OS keychain]
+    accounts --> keychain[Windows Credential Manager]
     rust --> riot[riot: session file, process, LCU API]
     rust --> game[game.rs: running match, reconnect]
     riot --> client[Riot Client and League]
@@ -33,12 +33,12 @@ The settings model (reading, upserting, keybind parsing, the catalogue of every 
 
 - CI has no League install, so everything testable without one lives in `app/src/lib/` and never imports a Tauri command, apart from the thin `invoke` wrappers in `lib/runtime/`.
 - `app/test/fixtures/persisted-settings.fixture.json` is a real config the game wrote; a control pointed at a key League does not have fails the build instead of silently doing nothing.
-- Saved sessions are bearer credentials, so they are sealed with ChaCha20-Poly1305 under a random key kept only in the OS keychain.
+- Saved sessions are bearer credentials, so they are sealed with ChaCha20-Poly1305 under a random key kept only in Windows Credential Manager.
 - Settings, profiles and account files are replaced atomically through a temporary file and a rename.
 
 ## Getting started
 
-The app runs on the host with Bun and rustup, because a container cannot open a desktop window; rustup installs the Rust version pinned in `rust-toolchain.toml` on first use. This is the one step outside Docker.
+The app runs on a Windows host with Bun and rustup, because a container cannot open a desktop window and the Rust side builds for Windows only; rustup installs the Rust version pinned in `rust-toolchain.toml` on first use. This is the one step outside Docker.
 
 ```bash
 cd app && bun install && bun run tauri dev
@@ -87,8 +87,8 @@ ever stored. If a saved session has expired, sign in to that account by hand
 once with **Stay signed in** checked and re-capture it from the account's menu.
 Saved sessions sit in the app's data folder, next to the profiles. Each one is
 a bearer credential, so it is encrypted (ChaCha20-Poly1305) with a random key that
-lives only in the operating system's keychain, and the file is readable by your
-user alone. Where no keychain is available the file is stored unencrypted with the
+lives only in Windows Credential Manager, and the file is readable by your
+user alone. Where Credential Manager is not available the file is stored unencrypted with the
 same permissions. Sessions saved by earlier versions are read as they are and
 sealed the next time that account is captured or switched to. The one place a
 session is plain text is Riot's own `RiotGamesPrivateSettings.yaml`, where the
@@ -120,19 +120,17 @@ The checks need Docker only.
 docker compose up --watch
 ```
 
-This installs the frontend dependencies inside the container and runs the frontend tests in watch mode. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build, then `cargo fmt`, `cargo clippy` and `cargo test` against the Linux build of the crate) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+This installs the frontend dependencies inside the container and runs the frontend tests in watch mode. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build, then `cargo fmt` and `cargo clippy` against the Windows build of the crate, cross-checked with MinGW) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
 
 ```bash
 docker compose run --rm dev bun run verify
 ```
 
-The Rust tests work on temporary folders, so they need no League install. `bun run build:exe` builds a standalone exe without the installer. To try a branch on a real Windows install, run `gh workflow run windows-test.yml --ref <branch>`; the unsigned exe is attached to the run as an artifact for a week.
+A Windows binary cannot run in the Linux container, so `cargo test` runs in the `rust (windows)` CI job and on a Windows host. The Rust tests work on temporary folders, so they need no League install. `bun run build:exe` builds a standalone exe without the installer. To try a branch on a real Windows install, run `gh workflow run windows-test.yml --ref <branch>`; the unsigned exe is attached to the run as an artifact for a week.
 
 ## Deployment
 
-Updates are signed with the project's own key, from the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Releases come from release-please: merging its release pull request sets the version in `app/package.json` (which `tauri.conf.json` reads), `Cargo.toml` and `Cargo.lock` (`release-please-config.json`), writes `app/CHANGELOG.md` and opens a draft release with its tag. The tag runs `release.yml`, which builds Windows into the draft (installer and portable exe from one compilation) and then publishes it with `latest.json`, which installed copies read for updates.
-
-macOS ships by hand: run the `release` workflow with the tag as input to add the macOS assets and merge the darwin entry into `latest.json`. The macOS build is not signed with an Apple certificate, so after checking `shasum -a 256` against the release page, the first install needs `xattr -dr com.apple.quarantine "/Applications/LoL Config Editor.app"`; updates installed by the app never get that flag.
+Updates are signed with the project's own key, from the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Releases come from release-please: merging its release pull request sets the version in `app/package.json` (which `tauri.conf.json` reads), `Cargo.toml` and `Cargo.lock` (`release-please-config.json`), writes `app/CHANGELOG.md` and opens a draft release with its tag. The tag runs `release.yml`, which builds the draft's installer and portable exe from one compilation and then publishes it with `latest.json`, which installed copies read for updates.
 
 ## License
 

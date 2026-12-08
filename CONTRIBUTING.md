@@ -17,7 +17,7 @@ machine will not be merged: they put players' accounts at risk.
 ## Setting up
 
 Follow [Development](README.md#development) in the README: the checks run in
-Docker, and only `tauri dev` needs Bun and rustup on the host.
+Docker, and only `tauri dev` needs Bun and rustup on a Windows host.
 
 The README's [Where things live](README.md#where-things-live) table says which
 file does what.
@@ -40,12 +40,12 @@ docker compose run --rm dev bun run verify
 
 ## Testing on Windows
 
-Most players are on Windows. If you cannot build there, a maintainer can run the
+The app ships for Windows only. If you cannot build there, a maintainer can run the
 `windows test build` workflow on your branch; it produces an unsigned exe to try
 on a real League install. In the pull request, say what you tested and how.
 
 ## How pull requests land
 
 Maintainers may push small fixes to your branch before merging, so leave
-"Allow edits by maintainers" on. Pull requests merge once the `app (rust + typescript)`
-check is green, and ship with the next version tag.
+"Allow edits by maintainers" on. Pull requests merge once the `check` job is
+green, and ship with the next version tag.

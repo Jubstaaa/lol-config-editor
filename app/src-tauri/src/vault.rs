@@ -18,23 +18,10 @@ pub struct Vault {
     key: Option<Key>,
 }
 
-#[cfg(target_os = "macos")]
-fn platform_store() -> Option<Arc<CredentialStore>> {
-    apple_native_keyring_store::keychain::Store::new()
-        .ok()
-        .map(|store| store as Arc<CredentialStore>)
-}
-
-#[cfg(windows)]
 fn platform_store() -> Option<Arc<CredentialStore>> {
     windows_native_keyring_store::Store::new()
         .ok()
         .map(|store| store as Arc<CredentialStore>)
-}
-
-#[cfg(not(any(target_os = "macos", windows)))]
-fn platform_store() -> Option<Arc<CredentialStore>> {
-    None
 }
 
 fn key_from(store: &Arc<CredentialStore>) -> Result<Key, Error> {

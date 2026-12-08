@@ -5,16 +5,9 @@ use std::path::PathBuf;
 use crate::config::Answer;
 
 fn client_folder() -> Answer<PathBuf> {
-    #[cfg(target_os = "windows")]
-    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
-    #[cfg(not(target_os = "windows"))]
-    let base = std::env::var_os("HOME").map(|home| {
-        PathBuf::from(home)
-            .join("Library")
-            .join("Application Support")
-    });
-
-    base.map(|base| base.join("Riot Games").join("Riot Client"))
+    std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .map(|base| base.join("Riot Games").join("Riot Client"))
         .ok_or_else(|| "could not find the Riot Client data folder".to_string())
 }
 
@@ -36,11 +29,7 @@ pub fn holds_session(body: &str) -> bool {
 }
 
 pub fn client_exe() -> Answer<PathBuf> {
-    let fallback = if cfg!(target_os = "windows") {
-        PathBuf::from(r"C:\Riot Games\Riot Client\RiotClientServices.exe")
-    } else {
-        PathBuf::from("/Users/Shared/Riot Games/Riot Client.app/Contents/MacOS/RiotClientServices")
-    };
+    let fallback = PathBuf::from(r"C:\Riot Games\Riot Client\RiotClientServices.exe");
 
     crate::discovery::riot_clients_from_record()
         .into_iter()

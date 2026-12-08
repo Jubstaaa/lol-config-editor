@@ -20,8 +20,7 @@ pub fn is_locked(path: &Path) -> Answer<bool> {
 }
 
 /// League rewrites the file every time it exits, so players mark it read-only to
-/// keep what they chose. Both platforms agree on `readonly`: on Windows it is the
-/// file attribute, on macOS it clears the write bits.
+/// keep what they chose. `readonly` is the Windows file attribute.
 pub fn set_locked(path: &Path, locked: bool) -> Answer<()> {
     let mut permissions = std::fs::metadata(path)
         .map_err(|error| format!("could not check {}: {error}", path.display()))?
@@ -96,23 +95,6 @@ mod tests {
 
         set_locked(&path, false).unwrap();
         assert!(!is_locked(&path).unwrap());
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn writing_keeps_the_files_permissions_and_leaves_nothing_behind() {
-        use std::os::unix::fs::PermissionsExt;
-
-        let folder = tempfile::tempdir().unwrap();
-        let path = settings_file(&folder);
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
-        let settings = read(&path).unwrap();
-
-        write(&path, &settings).unwrap();
-
-        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
-        assert_eq!(mode & 0o777, 0o644);
-        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
     }
 
     #[test]
