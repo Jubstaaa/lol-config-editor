@@ -120,13 +120,13 @@ The checks need Docker only.
 docker compose up --watch
 ```
 
-This installs the frontend dependencies inside the container and runs the frontend tests in watch mode. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build, then `cargo fmt` and `cargo clippy` against the Windows build of the crate, cross-checked with MinGW) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+This installs the frontend dependencies inside the container and runs the frontend tests in watch mode. The first run also installs the lefthook hooks, which run in the container: before every commit ESLint and Prettier fix the staged files, and before every push `bun run typecheck` runs; if the hooks are missing, write them with `docker compose run --rm dev bunx lefthook install`. CI is the full check; `bun run verify` runs the same steps locally (format, lint, typecheck, test, knip, jscpd, depcruise and build, then `cargo fmt` and `cargo clippy` against the Windows build of the crate, cross-checked with MinGW), so run it before pushing a large change:
 
 ```bash
 docker compose run --rm dev bun run verify
 ```
 
-A Windows binary cannot run in the Linux container, so `cargo test` runs in the `rust (windows)` CI job and on a Windows host. The Rust tests work on temporary folders, so they need no League install. `bun run build:exe` builds a standalone exe without the installer. To try a branch on a real Windows install, run `gh workflow run windows-test.yml --ref <branch>`; the unsigned exe is attached to the run as an artifact for a week.
+A Windows binary cannot run in the Linux container, so `cargo test` runs in the `rust (Windows)` CI job and on a Windows host. The Rust tests work on temporary folders, so they need no League install. `bun run build:exe` builds a standalone exe without the installer. To try a branch on a real Windows install, download the unsigned exe that the same job attaches to every CI run as an artifact for a week.
 
 ## Deployment
 
