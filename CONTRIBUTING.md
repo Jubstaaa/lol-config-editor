@@ -24,7 +24,7 @@ file does what.
 
 ## Before opening a pull request
 
-Run the same checks CI runs (the lefthook `pre-push` hook also runs them):
+Run the same checks CI runs:
 
 ```bash
 docker compose run --rm dev bun run verify
@@ -40,9 +40,9 @@ docker compose run --rm dev bun run verify
 
 ## Testing on Windows
 
-The app ships for Windows only. If you cannot build there, a maintainer can run the
-`windows test build` workflow on your branch; it produces an unsigned exe to try
-on a real League install. In the pull request, say what you tested and how.
+The app ships for Windows only. If you cannot build there, download the unsigned
+exe that the `rust (Windows)` CI job attaches to every pull request run as an
+artifact, and try it on a real League install. In the pull request, say what you tested and how.
 
 ## How pull requests land
 
