@@ -52,6 +52,12 @@ async fn wait_for_phase(settings: &Path, wanted: &str, timeout: Duration) -> boo
 /// Closes the game, writes the settings, and rejoins the match. Returns
 /// whether the file is still locked, like `config::write`.
 pub async fn apply_and_reconnect(settings: &Path, values: &serde_json::Value) -> Answer<bool> {
+    // Find the client before killing the game: without it there is no
+    // reconnect, and the player would lose the match for nothing.
+    let api = client_lockfile(settings)
+        .and_then(|path| Api::from_lockfile(&path))
+        .ok_or("the League client is not running — the game was left running")?;
+
     // The game has no way to be told to quit without saving, so it is killed.
     riot::kill(riot::GAME);
 
@@ -65,11 +71,6 @@ pub async fn apply_and_reconnect(settings: &Path, values: &serde_json::Value) ->
 
     let locked = config::write(settings, values)?;
 
-    let api = client_lockfile(settings)
-        .and_then(|path| Api::from_lockfile(&path))
-        .ok_or(
-            "settings applied, but the League client is not answering — rejoin from the client",
-        )?;
     if api.post("/lol-gameflow/v1/reconnect").await != Some(true) {
         return Err(
             "settings applied, but the reconnect was refused — rejoin from the client".into(),
