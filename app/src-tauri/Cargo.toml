@@ -1,6 +1,6 @@
 [package]
 name = "lol-config-editor"
-version = "3.0.0"
+version = "3.0.1"
 description = "Edit and switch League of Legends settings without launching the game"
 authors = ["İlker Balcılar"]
 license = "MIT"
