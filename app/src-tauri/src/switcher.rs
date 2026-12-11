@@ -134,7 +134,7 @@ pub async fn switch(app: &AppHandle, folder: &Path, vault: &Vault, id: &str) -> 
             std::fs::create_dir_all(parent)
                 .map_err(|error| format!("could not reach the Riot Client data folder: {error}"))?;
         }
-        std::fs::write(&session, body)
+        crate::atomic::write(&session, body.as_bytes(), None)
             .map_err(|error| format!("could not restore the saved session: {error}"))?;
     } else {
         let _ = std::fs::remove_file(&session);
