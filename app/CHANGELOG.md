@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/Jubstaaa/lol-config-editor/compare/v3.0.0...v3.0.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* gate releases on CI and keep the game running when the client is gone ([#83](https://github.com/Jubstaaa/lol-config-editor/issues/83)) ([f9ba4c6](https://github.com/Jubstaaa/lol-config-editor/commit/f9ba4c6b87e68f6fad099fc0dae35c287a98e96f))
+
 ## [3.0.0](https://github.com/Jubstaaa/lol-config-editor/compare/v2.4.0...v3.0.0) (2026-12-08)
 
 
