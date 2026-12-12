@@ -15,5 +15,11 @@ pre-commit:
 
 pre-push:
     jobs:
-        - name: typecheck
+        - name: verify
           root: app/
+        - name: audit
+          root: app/
+        - name: alint
+          skip: true
+        - name: alint-repository
+          run: bunx @asamarts/alint@0.23.0 check -c app/node_modules/@jubstaa/config/alint.yml
