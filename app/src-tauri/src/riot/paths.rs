@@ -1,5 +1,3 @@
-//! Where the Riot Client keeps its files.
-
 use std::path::PathBuf;
 
 use crate::config::Answer;
@@ -11,7 +9,6 @@ fn client_folder() -> Answer<PathBuf> {
         .ok_or_else(|| "could not find the Riot Client data folder".to_string())
 }
 
-/// Where Riot keeps the "Stay signed in" session.
 pub fn session_file() -> Answer<PathBuf> {
     Ok(client_folder()?
         .join("Data")
@@ -22,8 +19,6 @@ pub fn lockfile() -> Answer<PathBuf> {
     Ok(client_folder()?.join("Config").join("lockfile"))
 }
 
-/// Without "Stay signed in" the file holds nothing worth restoring. Older clients
-/// keep an `ssid` cookie; newer ones a `psl` refresh token.
 pub fn holds_session(body: &str) -> bool {
     body.contains("ssid") || body.contains("refresh_token:")
 }

@@ -1,5 +1,3 @@
-//! Riot's local APIs, reached through the port and password a lockfile names.
-
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -11,8 +9,6 @@ pub struct Identity {
     pub region: Option<String>,
 }
 
-/// A Riot local API — the Riot Client's, or the League client's — reached
-/// through the port and password its lockfile names.
 pub struct Api {
     http: reqwest::Client,
     port: u16,
@@ -26,7 +22,6 @@ pub enum Reply {
 }
 
 impl Api {
-    /// Reads the lockfile fresh each time: the client may restart on a new port.
     pub fn connect() -> Option<Api> {
         Api::from_lockfile(&lockfile().ok()?)
     }
@@ -38,7 +33,6 @@ impl Api {
             return None;
         }
 
-        // The client serves a self-signed certificate, and only on loopback.
         let http = reqwest::Client::builder()
             .danger_accept_invalid_certs(true)
             .timeout(Duration::from_secs(3))
@@ -86,7 +80,6 @@ impl Api {
     }
 }
 
-/// `Some(true)` signed in, `Some(false)` up but signed out, `None` not answering.
 pub async fn signed_in() -> Option<bool> {
     match Api::connect()?.get("/rso-auth/v1/authorization").await {
         Reply::Unreachable => None,
@@ -95,7 +88,6 @@ pub async fn signed_in() -> Option<bool> {
     }
 }
 
-/// Waits until the client answers at all, signed in or not.
 pub async fn wait_until_up(timeout: Duration) -> bool {
     let deadline = Instant::now() + timeout;
     while Instant::now() < deadline {
@@ -135,7 +127,6 @@ pub async fn identity() -> Identity {
         .and_then(|value| riot_id_of(&value));
 
     if riot_id.is_none() {
-        // `userInfo` is JSON packed inside a JSON string.
         riot_id = api
             .body("/rso-auth/v1/authorization/userinfo")
             .await

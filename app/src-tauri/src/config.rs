@@ -1,6 +1,3 @@
-//! Reading and writing League's `PersistedSettings.json`, including the
-//! read-only trick players use to stop the game overwriting their settings.
-
 use std::path::Path;
 
 pub type Answer<T> = Result<T, String>;
@@ -19,8 +16,6 @@ pub fn is_locked(path: &Path) -> Answer<bool> {
         .map_err(|error| format!("could not check {}: {error}", path.display()))
 }
 
-/// League rewrites the file every time it exits, so players mark it read-only to
-/// keep what they chose. `readonly` is the Windows file attribute.
 pub fn set_locked(path: &Path, locked: bool) -> Answer<()> {
     let mut permissions = std::fs::metadata(path)
         .map_err(|error| format!("could not check {}: {error}", path.display()))?
@@ -33,9 +28,6 @@ pub fn set_locked(path: &Path, locked: bool) -> Answer<()> {
         .map_err(|error| format!("could not change {}: {error}", path.display()))
 }
 
-/// Writes the settings, unlocking first when the file is read-only and putting
-/// the lock back afterwards — so applying settings never silently fails on a
-/// file the player has deliberately frozen.
 pub fn write(path: &Path, settings: &serde_json::Value) -> Answer<bool> {
     let locked = is_locked(path)?;
     if locked {
@@ -50,8 +42,6 @@ pub fn write(path: &Path, settings: &serde_json::Value) -> Answer<bool> {
         .map_err(|error| format!("could not write {}: {error}", path.display()));
 
     if locked {
-        // Put the lock back even when the write failed, so a failure never
-        // leaves the file open for League to overwrite.
         set_locked(path, true)?;
     }
 

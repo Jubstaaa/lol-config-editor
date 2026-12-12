@@ -1,6 +1,3 @@
-//! Sealing saved Riot sessions with a key kept in the operating system's
-//! keychain, so the files in the app's data folder are useless on their own.
-
 use std::sync::Arc;
 
 use chacha20poly1305::aead::{Aead, Generate, KeyInit};
@@ -41,8 +38,6 @@ fn key_from(store: &Arc<CredentialStore>) -> Result<Key, Error> {
 }
 
 impl Vault {
-    /// Uses the system keychain. Where there is none, or it refuses, sessions
-    /// are stored unsealed in files only this user can read.
     pub fn system() -> Vault {
         Vault {
             key: platform_store().and_then(|store| key_from(&store).ok()),
@@ -82,7 +77,6 @@ impl Vault {
         Ok(bytes)
     }
 
-    /// Files written before sessions were sealed are plain text and still open.
     pub fn open(&self, bytes: &[u8]) -> Answer<String> {
         let Some(sealed) = bytes.strip_prefix(MAGIC) else {
             return String::from_utf8(bytes.to_vec())
