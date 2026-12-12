@@ -7,6 +7,7 @@ import type { Account, AccountEdit } from '@/lib/runtime/core.types'
 import {
     captureAccount,
     deleteAccount,
+    readSessionStorage,
     recaptureAccount,
     setLaunchLeague,
     switchAccount,
@@ -31,17 +32,17 @@ export function useAccountActions({
     reload,
     setDialog,
 }: AccountActionsInput) {
+    const saveSession = useSaveSession({ guard, reload, setDialog })
+
     const handleRecapture = useCallback(
         (id: string) => {
-            guard(async () => {
-                notifyProgress('Saving the Riot Client session')
-                const saved = await recaptureAccount(id)
-                await reload()
-                setDialog(null)
-                notifyDone(`Session saved for ${accountName(saved)}`)
-            })
+            saveSession(
+                'Saving the Riot Client session',
+                allowPlain => recaptureAccount(id, allowPlain),
+                saved => `Session saved for ${accountName(saved)}`
+            )
         },
-        [guard, reload, setDialog]
+        [saveSession]
     )
 
     const handleSwitch = useCallback(
@@ -76,15 +77,13 @@ export function useAccountActions({
 
     const handleCapture = useCallback(
         (label: string) => {
-            guard(async () => {
-                notifyProgress('Reading the signed-in account')
-                const saved = await captureAccount(label)
-                await reload()
-                setDialog(null)
-                notifyDone(`Saved ${accountName(saved)}`)
-            })
+            saveSession(
+                'Reading the signed-in account',
+                allowPlain => captureAccount(label, allowPlain),
+                saved => `Saved ${accountName(saved)}`
+            )
         },
-        [guard, reload, setDialog]
+        [saveSession]
     )
 
     const handleSave = useCallback(
@@ -129,4 +128,53 @@ export function useAccountActions({
         handleSave,
         handleSwitch,
     }
+}
+
+function useSaveSession({
+    guard,
+    reload,
+    setDialog,
+}: Omit<AccountActionsInput, 'closeMenu'>) {
+    return useCallback(
+        (
+            progress: string,
+            save: (allowPlain: boolean) => Promise<Account>,
+            done: (saved: Account) => string
+        ) => {
+            const persist = async (allowPlain: boolean, note: string) => {
+                notifyProgress(progress)
+                const saved = await save(allowPlain)
+                await reload()
+                setDialog(null)
+                notifyDone(`${done(saved)}${note}`)
+            }
+
+            guard(async () => {
+                const storage = await readSessionStorage()
+                if (storage !== 'refused') {
+                    await persist(
+                        false,
+                        storage === 'plain'
+                            ? ', unencrypted: this system has no keychain'
+                            : ''
+                    )
+                    return
+                }
+                toast.warning(
+                    'Windows Credential Manager refused to store the encryption key, so the session was not saved. Save it unencrypted, readable only by your Windows user?',
+                    {
+                        action: {
+                            label: 'Save unencrypted',
+                            onClick: () => {
+                                guard(() => persist(true, ', unencrypted'))
+                            },
+                        },
+                        cancel: { label: 'Cancel', onClick: () => {} },
+                        duration: Infinity,
+                    }
+                )
+            })
+        },
+        [guard, reload, setDialog]
+    )
 }

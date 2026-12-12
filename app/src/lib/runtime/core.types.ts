@@ -28,6 +28,8 @@ export interface Profile {
     path: string
 }
 
+export type SessionStorage = 'plain' | 'refused' | 'sealed'
+
 export interface Switched {
     account: Account
     signedIn: boolean

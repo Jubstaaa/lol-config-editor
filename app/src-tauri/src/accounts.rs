@@ -94,13 +94,19 @@ pub fn snapshot_path(folder: &Path, id: &str) -> Answer<PathBuf> {
         .join("RiotGamesPrivateSettings.yaml"))
 }
 
-pub fn write_snapshot(folder: &Path, vault: &Vault, id: &str, body: &str) -> Answer<()> {
+pub fn write_snapshot(
+    folder: &Path,
+    vault: &Vault,
+    id: &str,
+    body: &str,
+    allow_plain: bool,
+) -> Answer<()> {
     let path = snapshot_path(folder, id)?;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
             .map_err(|error| format!("could not make the account folder: {error}"))?;
     }
-    crate::atomic::write_private(&path, &vault.seal(body)?, "the session")
+    crate::atomic::write_private(&path, &vault.seal(body, allow_plain)?, "the session")
 }
 
 pub fn read_snapshot(folder: &Path, vault: &Vault, id: &str) -> Answer<Option<String>> {
@@ -250,7 +256,7 @@ mod tests {
             },
         )
         .unwrap();
-        write_snapshot(folder.path(), &Vault::unsealed(), "a1", "ssid: x").unwrap();
+        write_snapshot(folder.path(), &Vault::unsealed(), "a1", "ssid: x", false).unwrap();
 
         delete(folder.path(), "a1").unwrap();
 
@@ -270,7 +276,7 @@ mod tests {
         let vault = Vault::sealed_with(&store);
 
         assert_eq!(read_snapshot(folder.path(), &vault, "a1").unwrap(), None);
-        write_snapshot(folder.path(), &vault, "a1", "ssid: x").unwrap();
+        write_snapshot(folder.path(), &vault, "a1", "ssid: x", false).unwrap();
 
         let stored = std::fs::read(snapshot_path(folder.path(), "a1").unwrap()).unwrap();
         assert!(!String::from_utf8_lossy(&stored).contains("ssid"));
