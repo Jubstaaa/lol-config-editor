@@ -59,7 +59,6 @@
         -webkit-font-smoothing: antialiased;
     }
 
-    /* The window is the app; only panes scroll. */
     body {
         overflow: hidden;
     }
