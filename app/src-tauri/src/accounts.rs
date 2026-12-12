@@ -1,6 +1,3 @@
-//! Saved Riot accounts: a list in the app's data folder, one session snapshot
-//! per account beside it. No passwords are ever stored.
-
 use std::path::{Path, PathBuf};
 
 use crate::config::Answer;
@@ -64,7 +61,6 @@ pub fn new_id() -> String {
     format!("{nanos:x}")
 }
 
-/// Ids come from the renderer and become folder names, so only hex survives.
 fn checked(id: &str) -> Answer<&str> {
     let valid = !id.is_empty() && id.len() <= 32 && id.chars().all(|c| c.is_ascii_hexdigit());
     valid
@@ -98,8 +94,6 @@ pub fn snapshot_path(folder: &Path, id: &str) -> Answer<PathBuf> {
         .join("RiotGamesPrivateSettings.yaml"))
 }
 
-/// Keeps a copy of a session body for the account, sealed when the system
-/// keychain is there and in any case readable only by this user.
 pub fn write_snapshot(folder: &Path, vault: &Vault, id: &str, body: &str) -> Answer<()> {
     let path = snapshot_path(folder, id)?;
     if let Some(parent) = path.parent() {
@@ -109,7 +103,6 @@ pub fn write_snapshot(folder: &Path, vault: &Vault, id: &str, body: &str) -> Ans
     crate::atomic::write_private(&path, &vault.seal(body)?, "the session")
 }
 
-/// The saved session body, or `None` when the account has none yet.
 pub fn read_snapshot(folder: &Path, vault: &Vault, id: &str) -> Answer<Option<String>> {
     let path = snapshot_path(folder, id)?;
     if !path.is_file() {

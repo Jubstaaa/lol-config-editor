@@ -19,11 +19,6 @@ use profiles::Profile;
 use reporting::SettingsFile;
 use vault::Vault;
 
-/// The settings file this session is pointed at.
-///
-/// Held in one place and read on every command. The first version cached the
-/// path in a module constant at startup, so picking a new folder mid-session
-/// left "Apply" writing to the old one until the app was restarted.
 #[derive(Default)]
 struct Chosen(Mutex<Option<PathBuf>>);
 
@@ -63,7 +58,6 @@ fn recall(app: &AppHandle) -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
-/// A folder of the app's own, `profiles` or `accounts`, inside its data folder.
 fn data_folder(app: &AppHandle, name: &str) -> Answer<PathBuf> {
     app.path()
         .app_data_dir()
@@ -87,8 +81,6 @@ fn locate(path: PathBuf) -> Answer<Located> {
     })
 }
 
-/// The settings file to start with: whatever was chosen last, else whatever
-/// Riot's own install record points at.
 #[tauri::command]
 fn find_config(app: AppHandle, chosen: State<Chosen>) -> Answer<Option<Located>> {
     let Some(path) = recall(&app).or_else(|| discovery::find_all().into_iter().next()) else {
@@ -102,7 +94,6 @@ fn find_config(app: AppHandle, chosen: State<Chosen>) -> Answer<Option<Located>>
     locate(path).map(Some)
 }
 
-/// Point the app at a folder someone picked by hand.
 #[tauri::command]
 fn use_folder(app: AppHandle, chosen: State<Chosen>, folder: String) -> Answer<Located> {
     let path = discovery::settings_under(Path::new(&folder)).ok_or_else(|| {
@@ -122,7 +113,6 @@ fn read_config(chosen: State<Chosen>) -> Answer<serde_json::Value> {
     config::read(&active(&chosen)?)
 }
 
-/// Writes the settings back to League. Returns whether the file is still locked.
 #[tauri::command]
 fn apply_config(chosen: State<Chosen>, settings: serde_json::Value) -> Answer<bool> {
     config::write(&active(&chosen)?, &settings)
@@ -134,7 +124,6 @@ async fn in_match(chosen: State<'_, Chosen>) -> Answer<bool> {
     Ok(game::in_match(&path).await)
 }
 
-/// Applies mid-match: closes the game, writes the settings, and rejoins.
 #[tauri::command]
 async fn apply_and_reconnect(
     chosen: State<'_, Chosen>,
@@ -176,7 +165,6 @@ fn list_accounts(app: AppHandle) -> Answer<accounts::Store> {
     accounts::load(&data_folder(&app, "accounts")?)
 }
 
-/// Saves whoever is signed in to the Riot Client right now.
 #[tauri::command]
 async fn capture_account(
     app: AppHandle,

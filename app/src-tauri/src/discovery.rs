@@ -1,20 +1,12 @@
-//! Finding League's config folder without asking the player where it is.
-
 use std::path::{Path, PathBuf};
 
-/// Riot's own record of what it installed where. It beats guessing at
-/// `C:\Riot Games`, which is only the default, and wrong for anyone who
-/// installed to another drive.
 const INSTALLS_RECORD: &str = r"C:\ProgramData\Riot Games\RiotClientInstalls.json";
 
-/// The well-known install locations, tried only when Riot's record is missing.
 const FALLBACKS: [&str; 2] = [
     r"C:\Riot Games\League of Legends",
     r"D:\Riot Games\League of Legends",
 ];
 
-/// `LeagueClient.exe` sits directly in the game folder, so the folder is the
-/// entry's parent.
 fn game_root_of(client: &str) -> Option<PathBuf> {
     Path::new(client).parent().map(Path::to_path_buf)
 }
@@ -24,7 +16,6 @@ fn read_record() -> Option<serde_json::Value> {
     serde_json::from_str(&body).ok()
 }
 
-/// Every `RiotClientServices` the install record knows about, live first.
 pub fn riot_clients_from_record() -> Vec<PathBuf> {
     let Some(record) = read_record() else {
         return Vec::new();
@@ -53,13 +44,11 @@ fn roots_from_record() -> Vec<PathBuf> {
         .unwrap_or_default()
 }
 
-/// The `PersistedSettings.json` inside a game folder, if the folder holds one.
 pub fn settings_in(root: &Path) -> Option<PathBuf> {
     let candidate = root.join("Config").join("PersistedSettings.json");
     candidate.is_file().then_some(candidate)
 }
 
-/// Every `PersistedSettings.json` this machine appears to have, best guess first.
 pub fn find_all() -> Vec<PathBuf> {
     let mut found: Vec<PathBuf> = Vec::new();
 
@@ -77,8 +66,6 @@ pub fn find_all() -> Vec<PathBuf> {
     found
 }
 
-/// The folder someone picked by hand, accepted whether they chose the game
-/// folder or the `Config` folder inside it.
 pub fn settings_under(chosen: &Path) -> Option<PathBuf> {
     settings_in(chosen).or_else(|| {
         let direct = chosen.join("PersistedSettings.json");
@@ -116,6 +103,7 @@ mod tests {
         assert_eq!(settings_under(empty.path()), None);
     }
 
+    #[cfg(windows)]
     #[test]
     fn the_game_folder_is_the_client_executable_s_parent() {
         assert_eq!(

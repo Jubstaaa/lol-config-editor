@@ -1,6 +1,3 @@
-//! The Riot Client from the outside: where it keeps its session, closing and
-//! starting it, and asking its local API who is signed in.
-
 mod lcu;
 mod paths;
 mod process;
@@ -30,8 +27,6 @@ pub fn launch(league: bool) -> Answer<()> {
         .map_err(|error| format!("could not start the Riot Client: {error}"))
 }
 
-/// Asks a signed-in client to start League. The command-line flag is ignored
-/// when the client starts signed out, so this runs only after sign-in.
 pub async fn launch_league() -> Answer<()> {
     let asked = match Api::connect() {
         Some(api) => api
@@ -44,7 +39,6 @@ pub async fn launch_league() -> Answer<()> {
     if asked {
         Ok(())
     } else {
-        // A second start hands the flags to the running client, like a desktop shortcut.
         launch(true)
     }
 }

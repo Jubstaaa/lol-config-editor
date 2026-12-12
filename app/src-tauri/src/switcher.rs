@@ -1,5 +1,3 @@
-//! Capturing a signed-in Riot session and switching between saved ones.
-
 use std::path::Path;
 use std::time::Duration;
 
@@ -13,7 +11,6 @@ use crate::vault::Vault;
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Switched {
-    /// False when the saved session was refused; the user signs in by hand, then recaptures.
     pub signed_in: bool,
     pub account: Account,
 }
@@ -34,8 +31,6 @@ fn current_session() -> Answer<String> {
     Ok(body)
 }
 
-/// Saves whoever is signed in to the Riot Client. With `target`, refreshes that
-/// account's session instead, and refuses if someone else is signed in.
 pub async fn capture(
     folder: &Path,
     vault: &Vault,
@@ -99,8 +94,6 @@ pub async fn capture(
     Ok(account)
 }
 
-/// Riot rotates session cookies while signed in, so the outgoing account's
-/// snapshot is refreshed before it is replaced. Best effort.
 async fn keep_outgoing(folder: &Path, vault: &Vault) {
     if riot::signed_in().await != Some(true) {
         return;

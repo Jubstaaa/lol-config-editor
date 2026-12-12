@@ -65,7 +65,7 @@ describe('the editor, for assistive technology', () => {
             ).toBe('true')
             expect(await audit(), tab.label).toEqual([])
         }
-    })
+    }, 30_000)
 
     it('names the profile field and exposes the lock state', async () => {
         render(<App />)

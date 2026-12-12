@@ -1,5 +1,3 @@
-//! Named copies of a settings file, kept in the app's own folder.
-
 use std::path::Path;
 
 use crate::config::Answer;
@@ -10,12 +8,6 @@ pub struct Profile {
     pub path: String,
 }
 
-/// A file name that cannot escape the profiles folder. The renderer is not
-/// trusted with a path: it sends a name, and only a name survives this.
-///
-/// Windows rules apply on every platform, so a profile saved on a Mac still
-/// opens on Windows: no separators or reserved characters, no device names
-/// like `CON`, no control characters, and no leading dots or trailing spaces.
 fn file_name_for(name: &str) -> Answer<String> {
     let options = sanitize_filename::Options {
         windows: true,

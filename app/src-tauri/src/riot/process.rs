@@ -1,5 +1,3 @@
-//! Finding and force-closing the Riot Client and League processes.
-
 use std::time::{Duration, Instant};
 
 use sysinfo::{Process, ProcessRefreshKind, ProcessesToUpdate, System};
@@ -7,7 +5,6 @@ use sysinfo::{Process, ProcessRefreshKind, ProcessesToUpdate, System};
 use super::paths::lockfile;
 use crate::config::Answer;
 
-/// The game itself, as opposed to the League client around it.
 pub const GAME: &str = "League of Legends.exe";
 
 const PROCESSES: &[&str] = &[
@@ -37,8 +34,6 @@ fn matching<'a>(system: &'a System, names: &[&str]) -> impl Iterator<Item = &'a 
         .filter(move |process| wanted.contains(&process.name().to_string_lossy().to_lowercase()))
 }
 
-/// Force-closes every process with one of these names (compared ignoring case),
-/// without giving it the chance to save anything.
 fn kill_named(names: &[&str]) {
     if let Some(system) = snapshot() {
         for process in matching(&system, names) {
@@ -55,7 +50,6 @@ pub fn kill(name: &str) {
     kill_named(&[name]);
 }
 
-/// Force-closes Riot and League so neither rewrites the session on the way out.
 pub async fn close_all() -> Answer<()> {
     kill_named(PROCESSES);
 
@@ -77,6 +71,7 @@ pub async fn close_all() -> Answer<()> {
 mod tests {
     use super::*;
 
+    #[cfg(windows)]
     fn stand_in(name: &str) -> (tempfile::TempDir, std::process::Child) {
         let folder = tempfile::tempdir().unwrap();
         let copy = folder.path().join(name);
@@ -89,6 +84,7 @@ mod tests {
         (folder, child)
     }
 
+    #[cfg(windows)]
     fn eventually(mut done: impl FnMut() -> bool) -> bool {
         for _ in 0..50 {
             if done() {
@@ -99,6 +95,7 @@ mod tests {
         false
     }
 
+    #[cfg(windows)]
     #[test]
     fn a_process_is_found_by_name_ignoring_case_and_then_closed() {
         let name = format!("lce-test-a-long-process-name-{}.exe", std::process::id());
