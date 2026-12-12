@@ -36,6 +36,7 @@ pub async fn capture(
     vault: &Vault,
     target: Option<&str>,
     label: &str,
+    allow_plain: bool,
 ) -> Answer<Account> {
     if riot::signed_in().await != Some(true) {
         return Err("sign in to the Riot Client first, with \"Stay signed in\" checked".into());
@@ -78,7 +79,7 @@ pub async fn capture(
         }
     };
 
-    accounts::write_snapshot(folder, vault, &id, &body)?;
+    accounts::write_snapshot(folder, vault, &id, &body, allow_plain)?;
 
     let account = store.find_mut(&id)?;
     if !label.trim().is_empty() {
@@ -105,7 +106,7 @@ async fn keep_outgoing(folder: &Path, vault: &Vault) {
         return;
     };
     if let Some(account) = store.by_riot_id(&riot_id) {
-        let _ = accounts::write_snapshot(folder, vault, &account.id, &body);
+        let _ = accounts::write_snapshot(folder, vault, &account.id, &body, false);
     }
 }
 
@@ -150,7 +151,7 @@ pub async fn switch(app: &AppHandle, folder: &Path, vault: &Vault, id: &str) -> 
     let identity = riot::identity().await;
     let mut store = accounts::load(folder)?;
     if let Ok(body) = current_session() {
-        let _ = accounts::write_snapshot(folder, vault, id, &body);
+        let _ = accounts::write_snapshot(folder, vault, id, &body, false);
     }
     let account = store.find_mut(id)?;
     account.riot_id = identity.riot_id.or(account.riot_id.take());

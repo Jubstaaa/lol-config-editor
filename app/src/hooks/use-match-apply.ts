@@ -83,13 +83,15 @@ export function useMatchApply({
         const poll = async () => {
             if (await inMatch().catch(() => true)) return
 
-            window.clearInterval(timer)
-            setPending(null)
-            toast.dismiss(PENDING_TOAST)
-            guard(async () => {
+            const started = guard(async () => {
                 markLocked(await applyConfig(pending))
                 notifyDone('Match over — settings applied to League')
             })
+            if (!started) return
+
+            window.clearInterval(timer)
+            setPending(null)
+            toast.dismiss(PENDING_TOAST)
         }
         const timer = window.setInterval(() => {
             void poll()

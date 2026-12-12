@@ -24,6 +24,17 @@ struct Chosen(Mutex<Option<PathBuf>>);
 
 struct Sessions(Vault);
 
+#[derive(Default)]
+struct Busy {
+    accounts: tokio::sync::Mutex<()>,
+    settings: tokio::sync::Mutex<()>,
+}
+
+fn claim(lock: &tokio::sync::Mutex<()>) -> Answer<tokio::sync::MutexGuard<'_, ()>> {
+    lock.try_lock()
+        .map_err(|_| "another action is still running — wait for it to finish".to_string())
+}
+
 #[derive(serde::Serialize)]
 struct Located {
     path: String,
@@ -95,7 +106,13 @@ fn find_config(app: AppHandle, chosen: State<Chosen>) -> Answer<Option<Located>>
 }
 
 #[tauri::command]
-fn use_folder(app: AppHandle, chosen: State<Chosen>, folder: String) -> Answer<Located> {
+fn use_folder(
+    app: AppHandle,
+    busy: State<Busy>,
+    chosen: State<Chosen>,
+    folder: String,
+) -> Answer<Located> {
+    let _held = claim(&busy.settings)?;
     let path = discovery::settings_under(Path::new(&folder)).ok_or_else(|| {
         "no PersistedSettings.json in there — pick your League of Legends folder".to_string()
     })?;
@@ -114,7 +131,12 @@ fn read_config(chosen: State<Chosen>) -> Answer<serde_json::Value> {
 }
 
 #[tauri::command]
-fn apply_config(chosen: State<Chosen>, settings: serde_json::Value) -> Answer<bool> {
+fn apply_config(
+    busy: State<Busy>,
+    chosen: State<Chosen>,
+    settings: serde_json::Value,
+) -> Answer<bool> {
+    let _held = claim(&busy.settings)?;
     config::write(&active(&chosen)?, &settings)
 }
 
@@ -126,15 +148,18 @@ async fn in_match(chosen: State<'_, Chosen>) -> Answer<bool> {
 
 #[tauri::command]
 async fn apply_and_reconnect(
+    busy: State<'_, Busy>,
     chosen: State<'_, Chosen>,
     settings: serde_json::Value,
 ) -> Answer<bool> {
+    let _held = claim(&busy.settings)?;
     let path = active(&chosen)?;
     game::apply_and_reconnect(&path, &settings).await
 }
 
 #[tauri::command]
-fn set_lock(chosen: State<Chosen>, locked: bool) -> Answer<bool> {
+fn set_lock(busy: State<Busy>, chosen: State<Chosen>, locked: bool) -> Answer<bool> {
+    let _held = claim(&busy.settings)?;
     let path = active(&chosen)?;
     config::set_locked(&path, locked)?;
     config::is_locked(&path)
@@ -146,7 +171,13 @@ fn list_profiles(app: AppHandle) -> Answer<Vec<Profile>> {
 }
 
 #[tauri::command]
-fn save_profile(app: AppHandle, name: String, settings: serde_json::Value) -> Answer<Profile> {
+fn save_profile(
+    app: AppHandle,
+    busy: State<Busy>,
+    name: String,
+    settings: serde_json::Value,
+) -> Answer<Profile> {
+    let _held = claim(&busy.settings)?;
     profiles::save(&data_folder(&app, "profiles")?, &name, &settings)
 }
 
@@ -156,7 +187,8 @@ fn read_profile(app: AppHandle, name: String) -> Answer<serde_json::Value> {
 }
 
 #[tauri::command]
-fn delete_profile(app: AppHandle, name: String) -> Answer<()> {
+fn delete_profile(app: AppHandle, busy: State<Busy>, name: String) -> Answer<()> {
+    let _held = claim(&busy.settings)?;
     profiles::delete(&data_folder(&app, "profiles")?, &name)
 }
 
@@ -168,47 +200,66 @@ fn list_accounts(app: AppHandle) -> Answer<accounts::Store> {
 #[tauri::command]
 async fn capture_account(
     app: AppHandle,
+    busy: State<'_, Busy>,
     vault: State<'_, Sessions>,
     label: String,
+    allow_plain: bool,
 ) -> Answer<accounts::Account> {
-    switcher::capture(&data_folder(&app, "accounts")?, &vault.0, None, &label).await
+    let _held = claim(&busy.accounts)?;
+    let folder = data_folder(&app, "accounts")?;
+    switcher::capture(&folder, &vault.0, None, &label, allow_plain).await
 }
 
 #[tauri::command]
 async fn recapture_account(
     app: AppHandle,
+    busy: State<'_, Busy>,
     vault: State<'_, Sessions>,
     id: String,
+    allow_plain: bool,
 ) -> Answer<accounts::Account> {
-    switcher::capture(&data_folder(&app, "accounts")?, &vault.0, Some(&id), "").await
+    let _held = claim(&busy.accounts)?;
+    let folder = data_folder(&app, "accounts")?;
+    switcher::capture(&folder, &vault.0, Some(&id), "", allow_plain).await
+}
+
+#[tauri::command]
+fn session_storage(vault: State<Sessions>) -> vault::Storage {
+    vault.0.storage()
 }
 
 #[tauri::command]
 fn update_account(
     app: AppHandle,
+    busy: State<Busy>,
     id: String,
     label: String,
     region: Option<String>,
 ) -> Answer<accounts::Account> {
+    let _held = claim(&busy.accounts)?;
     accounts::update(&data_folder(&app, "accounts")?, &id, &label, region)
 }
 
 #[tauri::command]
-fn delete_account(app: AppHandle, id: String) -> Answer<()> {
+fn delete_account(app: AppHandle, busy: State<Busy>, id: String) -> Answer<()> {
+    let _held = claim(&busy.accounts)?;
     accounts::delete(&data_folder(&app, "accounts")?, &id)
 }
 
 #[tauri::command]
-fn set_launch_league(app: AppHandle, launch: bool) -> Answer<()> {
+fn set_launch_league(app: AppHandle, busy: State<Busy>, launch: bool) -> Answer<()> {
+    let _held = claim(&busy.accounts)?;
     accounts::set_launch_league(&data_folder(&app, "accounts")?, launch)
 }
 
 #[tauri::command]
 async fn switch_account(
     app: AppHandle,
+    busy: State<'_, Busy>,
     vault: State<'_, Sessions>,
     id: String,
 ) -> Answer<switcher::Switched> {
+    let _held = claim(&busy.accounts)?;
     let folder = data_folder(&app, "accounts")?;
     switcher::switch(&app, &folder, &vault.0, &id).await
 }
@@ -219,7 +270,8 @@ fn error_reports(file: State<SettingsFile>) -> bool {
 }
 
 #[tauri::command]
-fn set_error_reports(file: State<SettingsFile>, on: bool) -> Answer<()> {
+fn set_error_reports(busy: State<Busy>, file: State<SettingsFile>, on: bool) -> Answer<()> {
+    let _held = claim(&busy.settings)?;
     reporting::save(
         &file.0,
         &reporting::Settings {
@@ -245,6 +297,7 @@ pub fn run() {
         .manage(Chosen::default())
         .manage(SettingsFile(settings_file))
         .manage(Sessions(Vault::system()))
+        .manage(Busy::default())
         .invoke_handler(tauri::generate_handler![
             find_config,
             use_folder,
@@ -260,6 +313,7 @@ pub fn run() {
             list_accounts,
             capture_account,
             recapture_account,
+            session_storage,
             update_account,
             delete_account,
             set_launch_league,

@@ -7,6 +7,7 @@ import type {
     AccountStore,
     Located,
     Profile,
+    SessionStorage,
     Switched,
 } from './core.types'
 
@@ -52,11 +53,14 @@ export const deleteProfile = async (name: string): Promise<void> => {
 
 export const listAccounts = () => invoke<AccountStore>('list_accounts')
 
-export const captureAccount = (label: string) =>
-    invoke<Account>('capture_account', { label })
+export const captureAccount = (label: string, allowPlain: boolean) =>
+    invoke<Account>('capture_account', { allowPlain, label })
 
-export const recaptureAccount = (id: string) =>
-    invoke<Account>('recapture_account', { id })
+export const recaptureAccount = (id: string, allowPlain: boolean) =>
+    invoke<Account>('recapture_account', { allowPlain, id })
+
+export const readSessionStorage = () =>
+    invoke<SessionStorage>('session_storage')
 
 export const updateAccount = (edit: AccountEdit) =>
     invoke<Account>('update_account', { ...edit })
