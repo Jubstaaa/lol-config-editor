@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.2](https://github.com/Jubstaaa/lol-config-editor/compare/v3.0.1...v3.0.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* close the game only when the League client confirms a match ([#90](https://github.com/Jubstaaa/lol-config-editor/issues/90)) ([b6bfbde](https://github.com/Jubstaaa/lol-config-editor/commit/b6bfbde4465e74610a532258ccbfd0f258786685))
+* refuse plain-text sessions on keychain refusal and concurrent commands ([#91](https://github.com/Jubstaaa/lol-config-editor/issues/91)) ([44e2a00](https://github.com/Jubstaaa/lol-config-editor/commit/44e2a007609f040c6472538d968ccea288ab384e))
+
 ## [3.0.1](https://github.com/Jubstaaa/lol-config-editor/compare/v3.0.0...v3.0.1) (2026-12-11)
 
 
