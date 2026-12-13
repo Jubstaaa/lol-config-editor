@@ -20,6 +20,9 @@ export const notifyFailed = (message: string) => {
 }
 
 export const notifyIdle = () => {
-    if (loading) toast.dismiss(WORK)
+    if (loading) {
+        toast.dismiss(WORK)
+    }
+
     loading = false
 }

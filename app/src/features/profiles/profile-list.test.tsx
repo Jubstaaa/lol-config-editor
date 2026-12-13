@@ -9,6 +9,7 @@ afterEach(cleanup)
 describe('deleting a profile', () => {
     const renderList = () => {
         const handlers = { onDelete: vi.fn(), onLoad: vi.fn() }
+
         render(
             <ProfileList
                 active=""
@@ -18,6 +19,7 @@ describe('deleting a profile', () => {
             />
         )
         fireEvent.click(screen.getByRole('button', { name: 'Delete ranked' }))
+
         return handlers
     }
 
@@ -35,6 +37,7 @@ describe('deleting a profile', () => {
 
     it('keeps the profile when Escape is pressed', () => {
         const { onDelete } = renderList()
+
         fireEvent.keyDown(document.activeElement ?? document.body, {
             key: 'Escape',
         })

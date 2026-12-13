@@ -20,10 +20,10 @@ export default function NoSettings({ busy, onPick, ready }: NoSettingsProps) {
                 </p>
                 <Button
                     disabled={busy}
-                    onClick={onPick}
                     size="lg"
                     type="button"
-                    variant="outline">
+                    variant="outline"
+                    onClick={onPick}>
                     Choose the folder
                 </Button>
                 <p className="text-[11px] text-gold-500">

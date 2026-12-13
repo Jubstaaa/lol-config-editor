@@ -13,7 +13,9 @@ describe('the mid-match apply dialog', () => {
             onCancel: vi.fn(),
             onReconnect: vi.fn(),
         }
+
         render(<MatchApplyDialog {...handlers} />)
+
         return handlers
     }
 
@@ -33,6 +35,7 @@ describe('the mid-match apply dialog', () => {
 
     it('cancels on Escape', () => {
         const { onCancel, onReconnect } = renderDialog()
+
         fireEvent.keyDown(document.activeElement ?? document.body, {
             key: 'Escape',
         })

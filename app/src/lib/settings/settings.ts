@@ -33,12 +33,17 @@ const withSetting = (
     value: string
 ): ConfigSection => {
     const found = section.settings.find(setting => setting.name === key)
-    if (!found)
+
+    if (!found) {
         return {
             ...section,
             settings: [...section.settings, { name: key, value }],
         }
-    if (found.value === value) return section
+    }
+
+    if (found.value === value) {
+        return section
+    }
 
     return {
         ...section,
@@ -54,6 +59,7 @@ const withSection = (
     value: string
 ): ConfigFile => {
     const found = file.sections.find(section => section.name === ref.section)
+
     if (!found) {
         return {
             ...file,
@@ -65,7 +71,10 @@ const withSection = (
     }
 
     const section = withSetting(found, ref.key, value)
-    if (section === found) return file
+
+    if (section === found) {
+        return file
+    }
 
     return {
         ...file,
@@ -79,11 +88,13 @@ export const writeSetting = (
     value: string
 ): PersistedSettings => {
     const found = config.files.find(file => file.name === ref.file)
+
     if (!found) {
         const section: ConfigSection = {
             name: ref.section,
             settings: [{ name: ref.key, value }],
         }
+
         return {
             ...config,
             files: [...config.files, { name: ref.file, sections: [section] }],
@@ -91,7 +102,10 @@ export const writeSetting = (
     }
 
     const file = withSection(found, ref, value)
-    if (file === found) return config
+
+    if (file === found) {
+        return config
+    }
 
     return {
         ...config,

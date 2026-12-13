@@ -18,9 +18,16 @@ afterEach(() => {
 describe('the error reports switch', () => {
     it('starts from the saved choice and saves the flipped one', async () => {
         const saved: unknown[] = []
+
         mockIPC((command, args) => {
-            if (command === 'error_reports') return false
-            if (command === 'set_error_reports') saved.push(args)
+            if (command === 'error_reports') {
+                return false
+            }
+
+            if (command === 'set_error_reports') {
+                saved.push(args)
+            }
+
             return null
         })
         const view = renderHook(() => useErrorReports())
@@ -43,7 +50,10 @@ describe('the error reports switch', () => {
 
     it('keeps the old choice and says why when saving fails', async () => {
         mockIPC(command => {
-            if (command === 'error_reports') return false
+            if (command === 'error_reports') {
+                return false
+            }
+
             throw new Error('could not write the settings')
         })
         const view = renderHook(() => useErrorReports())

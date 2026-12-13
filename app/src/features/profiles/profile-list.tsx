@@ -42,7 +42,7 @@ export default function ProfileList({
         <>
             <ul className="divide-y divide-gold-600/15 border border-gold-600/25">
                 {profiles.map(profile => (
-                    <li className="flex items-center" key={profile.name}>
+                    <li key={profile.name} className="flex items-center">
                         <button
                             className={`min-w-0 flex-1 truncate px-2.5 py-2 text-left hover:bg-ink-700/60 disabled:opacity-50 ${
                                 profile.name === active
@@ -50,22 +50,22 @@ export default function ProfileList({
                                     : 'text-gold-300/85'
                             }`}
                             disabled={busy}
+                            type="button"
                             onClick={() => {
                                 onLoad(profile.name)
-                            }}
-                            type="button">
+                            }}>
                             {profile.name}
                         </button>
                         <Button
                             aria-label={`Delete ${profile.name}`}
                             className="px-2.5 hover:text-danger-400"
                             disabled={busy}
-                            onClick={() => {
-                                setPending(profile)
-                            }}
                             size="icon"
                             type="button"
-                            variant="ghost">
+                            variant="ghost"
+                            onClick={() => {
+                                setPending(profile)
+                            }}>
                             <X className="size-3.5" />
                         </Button>
                     </li>
@@ -73,10 +73,12 @@ export default function ProfileList({
             </ul>
 
             <AlertDialog
+                open={pending !== null}
                 onOpenChange={open => {
-                    if (!open) setPending(null)
-                }}
-                open={pending !== null}>
+                    if (!open) {
+                        setPending(null)
+                    }
+                }}>
                 <AlertDialogContent className="block rounded-none border border-gold-600/50 bg-ink-800 p-5 text-[13px] ring-0 data-[size=default]:max-w-sm">
                     <AlertDialogTitle className="text-sm font-normal text-gold-300">
                         Delete the profile{' '}
@@ -90,10 +92,12 @@ export default function ProfileList({
                             Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction
+                            variant="destructive"
                             onClick={() => {
-                                if (pending) onDelete(pending.name)
-                            }}
-                            variant="destructive">
+                                if (pending) {
+                                    onDelete(pending.name)
+                                }
+                            }}>
                             Delete
                         </AlertDialogAction>
                     </div>

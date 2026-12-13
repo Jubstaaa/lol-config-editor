@@ -26,14 +26,18 @@ export default function KeybindCapture({
     const settled = useRef(false)
 
     const add = useCallback((token: string) => {
-        if (settled.current || holding.current.includes(token)) return
+        if (settled.current || holding.current.includes(token)) {
+            return
+        }
 
         holding.current = orderTokens([...holding.current, token])
         setHeld(holding.current)
     }, [])
 
     const settle = useCallback(() => {
-        if (settled.current || holding.current.length === 0) return
+        if (settled.current || holding.current.length === 0) {
+            return
+        }
 
         settled.current = true
         onBind(holding.current)
@@ -42,10 +46,13 @@ export default function KeybindCapture({
     useEffect(() => {
         const handleKeyDown = (moment: KeyboardEvent) => {
             moment.preventDefault()
+
             if (moment.key === 'Escape' && holding.current.length === 0) {
                 onCancel()
+
                 return
             }
+
             add(tokenForKey(moment.key))
         }
 
@@ -53,8 +60,10 @@ export default function KeybindCapture({
             if (
                 moment.target instanceof Element &&
                 moment.target.closest('[data-capture-action]')
-            )
+            ) {
                 return
+            }
+
             moment.preventDefault()
             add(tokenForButton(moment.button))
         }
@@ -104,16 +113,16 @@ export default function KeybindCapture({
             <div className="flex justify-center gap-2">
                 <Button
                     data-capture-action
-                    onClick={onUnbind}
                     type="button"
-                    variant="outline">
+                    variant="outline"
+                    onClick={onUnbind}>
                     Unbind
                 </Button>
                 <Button
                     data-capture-action
-                    onClick={onCancel}
                     type="button"
-                    variant="secondary">
+                    variant="secondary"
+                    onClick={onCancel}>
                     Cancel
                 </Button>
             </div>

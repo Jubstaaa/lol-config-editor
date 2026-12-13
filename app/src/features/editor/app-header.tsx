@@ -40,22 +40,22 @@ export default function AppHeader({
                 <AccountSwitcher busy={busy} guard={guard} />
                 <Button
                     aria-pressed={reports.on}
-                    onClick={reports.toggle}
                     title="Send crash and error reports to the maintainer. No account, file or machine details are sent."
                     type="button"
-                    variant="outline">
+                    variant="outline"
+                    onClick={reports.toggle}>
                     {reports.on ? 'Error reports: On' : 'Error reports: Off'}
                 </Button>
                 <Button
                     aria-pressed={located?.locked ?? false}
                     disabled={busy}
-                    onClick={onToggleLock}
                     title="League rewrites this file when it exits. Locking it keeps your settings."
                     type="button"
-                    variant="outline">
+                    variant="outline"
+                    onClick={onToggleLock}>
                     {located?.locked ? 'Locked' : 'Unlocked'}
                 </Button>
-                <Button disabled={busy} onClick={onApply} type="button">
+                <Button disabled={busy} type="button" onClick={onApply}>
                     Apply to League
                 </Button>
             </div>

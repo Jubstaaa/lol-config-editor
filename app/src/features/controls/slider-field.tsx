@@ -5,7 +5,10 @@ import type { FieldProps } from './controls.types'
 import FieldHint from './field-hint'
 
 export default function SliderField({ field, onChange, value }: FieldProps) {
-    if (field.control.kind !== 'slider') return null
+    if (field.control.kind !== 'slider') {
+        return null
+    }
+
     const { max, min, scale, step, unit } = field.control
 
     const shown = Math.round(Number(value) * scale)
@@ -30,11 +33,13 @@ export default function SliderField({ field, onChange, value }: FieldProps) {
                 aria-label={field.label}
                 max={max}
                 min={min}
-                onValueChange={([next]) => {
-                    if (next !== undefined) handleChange(next)
-                }}
                 step={step}
                 value={[safe]}
+                onValueChange={([next]) => {
+                    if (next !== undefined) {
+                        handleChange(next)
+                    }
+                }}
             />
             <FieldHint hint={field.hint} />
         </div>

@@ -34,10 +34,13 @@ export function useMatchApply({
 
     const apply = useCallback(() => {
         guard(async () => {
-            if (!config) return
+            if (!config) {
+                return
+            }
 
             if (await inMatch()) {
                 setDialogOpen(true)
+
                 return
             }
 
@@ -49,7 +52,9 @@ export function useMatchApply({
 
     const applyAndRejoin = useCallback(() => {
         guard(async () => {
-            if (!config) return
+            if (!config) {
+                return
+            }
 
             setDialogOpen(false)
             notifyProgress('Closing the game and rejoining the match')
@@ -78,21 +83,29 @@ export function useMatchApply({
     }, [])
 
     useEffect(() => {
-        if (!pending) return
+        if (!pending) {
+            return
+        }
 
         const poll = async () => {
-            if (await inMatch().catch(() => true)) return
+            if (await inMatch().catch(() => true)) {
+                return
+            }
 
             const started = guard(async () => {
                 markLocked(await applyConfig(pending))
                 notifyDone('Match over — settings applied to League')
             })
-            if (!started) return
+
+            if (!started) {
+                return
+            }
 
             window.clearInterval(timer)
             setPending(null)
             toast.dismiss(PENDING_TOAST)
         }
+
         const timer = window.setInterval(() => {
             void poll()
         }, MATCH_POLL_MS)

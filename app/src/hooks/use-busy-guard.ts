@@ -10,7 +10,10 @@ export function useBusyGuard(): { busy: boolean; guard: Guard } {
     const running = useRef(false)
 
     const guard = useCallback<Guard>(work => {
-        if (running.current) return false
+        if (running.current) {
+            return false
+        }
+
         running.current = true
         setBusy(true)
         work()
@@ -21,11 +24,14 @@ export function useBusyGuard(): { busy: boolean; guard: Guard } {
                 running.current = false
                 setBusy(false)
             })
+
         return true
     }, [])
 
     useEffect(() => {
-        if (!busy) notifyIdle()
+        if (!busy) {
+            notifyIdle()
+        }
     }, [busy])
 
     return { busy, guard }

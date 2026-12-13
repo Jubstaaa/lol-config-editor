@@ -32,8 +32,11 @@ export default function AccountDialog({
     const [region, setRegion] = useState(account?.region ?? '')
 
     const handleSubmit = () => {
-        if (account) onSave({ id: account.id, label, region: region || null })
-        else onCapture(label)
+        if (account) {
+            onSave({ id: account.id, label, region: region || null })
+        } else {
+            onCapture(label)
+        }
     }
 
     return (
@@ -67,17 +70,17 @@ export default function AccountDialog({
 
                 <TextField
                     label="Label"
-                    onChange={setLabel}
                     placeholder="Main, Smurf…"
                     value={label}
+                    onChange={setLabel}
                 />
 
                 {account ? (
                     <TextField
                         label="Region"
-                        onChange={setRegion}
                         placeholder="EUW, NA, KR…"
                         value={region}
+                        onChange={setRegion}
                     />
                 ) : null}
 
@@ -92,9 +95,9 @@ export default function AccountDialog({
 
                 <div className="flex justify-end gap-2 pt-1">
                     <Button
-                        onClick={onCancel}
                         type="button"
-                        variant="secondary">
+                        variant="secondary"
+                        onClick={onCancel}>
                         Cancel
                     </Button>
                     <Button disabled={busy} type="submit">

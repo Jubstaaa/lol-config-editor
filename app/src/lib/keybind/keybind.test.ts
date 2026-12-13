@@ -29,7 +29,10 @@ describe('parseBinding', () => {
 
     it('round-trips every value in a real config', () => {
         for (const { value } of allSettings(config)) {
-            if (!value.includes('[')) continue
+            if (!value.includes('[')) {
+                continue
+            }
+
             expect(formatBinding(parseBinding(value))).toBe(value)
         }
     })
@@ -170,7 +173,10 @@ describe('findConflicts', () => {
 
     it('finds no conflict anywhere in a config League wrote itself', () => {
         for (const { ref, value } of allSettings(config)) {
-            if (!ref.key.startsWith('evt')) continue
+            if (!ref.key.startsWith('evt')) {
+                continue
+            }
+
             for (const chord of parseBinding(value)) {
                 expect(findConflicts(config, chord, ref)).toEqual([])
             }

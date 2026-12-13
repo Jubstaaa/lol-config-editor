@@ -25,6 +25,7 @@ describe('generated event names', () => {
         for (const target of CASTABLE) {
             for (const mode of CAST_MODES) {
                 const key = eventNameFor(target, mode.prefix)
+
                 expect(
                     readSetting(config, {
                         file: 'Input.ini',
@@ -55,6 +56,7 @@ describe('generated event names', () => {
     it('names a quickbind for every castable thing', () => {
         for (const target of CASTABLE) {
             const key = quickbindFor(target)
+
             expect(
                 readSetting(config, {
                     file: 'Input.ini',
@@ -95,11 +97,14 @@ describe('the hotkey groups', () => {
         expect(seen).toHaveLength(new Set(seen).size)
 
         const bySetting = new Map<string, number[]>()
+
         for (const field of fields) {
             const slots = bySetting.get(refKey(field.ref)) ?? []
+
             slots.push((field.control as { slot: number }).slot)
             bySetting.set(refKey(field.ref), slots)
         }
+
         for (const [key, slots] of bySetting) {
             expect(slots.sort(), key).toEqual([0, 1])
         }
@@ -114,6 +119,7 @@ describe('the hotkey groups', () => {
     it('has no empty group or table', () => {
         for (const group of HOTKEY_GROUPS) {
             expect(group.tables.length, group.label).toBeGreaterThan(0)
+
             for (const table of group.tables) {
                 expect(
                     table.rows.length,

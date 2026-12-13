@@ -28,12 +28,12 @@ export default function TextField({
             <Input
                 className="bg-ink-900"
                 id={id}
-                onChange={event => {
-                    onChange(event.target.value)
-                }}
                 placeholder={placeholder}
                 type="text"
                 value={value}
+                onChange={event => {
+                    onChange(event.target.value)
+                }}
             />
         </div>
     )

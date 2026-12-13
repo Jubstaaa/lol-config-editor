@@ -26,8 +26,8 @@ const Table = ({ table }: { table: HotkeyTable }) => (
         <div className="space-y-1">
             {table.rows.map(row => (
                 <div
-                    className="grid grid-cols-[1fr_auto_auto] items-center gap-2"
-                    key={rowLabel(row)}>
+                    key={rowLabel(row)}
+                    className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
                     <span
                         className="truncate text-gold-300/80"
                         title={rowLabel(row)}>
@@ -35,12 +35,12 @@ const Table = ({ table }: { table: HotkeyTable }) => (
                     </span>
                     {row.map(field => (
                         <div
-                            className="w-28"
                             key={
                                 field.control.kind === 'keybind'
                                     ? field.control.slot
                                     : 0
-                            }>
+                            }
+                            className="w-28">
                             <SettingField bare field={field} />
                         </div>
                     ))}
@@ -69,27 +69,28 @@ const QuickCastAll = () => {
     const { set } = useSettings()
 
     const setAll = (value: string) => {
-        for (const target of CASTABLE)
+        for (const target of CASTABLE) {
             set(quickbind(quickbindFor(target)), value)
+        }
     }
 
     return (
         <div className="flex flex-wrap items-center gap-2">
             <span className="text-gold-500">Set every ability and item to</span>
             <Button
+                type="button"
+                variant="outline"
                 onClick={() => {
                     setAll('1')
-                }}
-                type="button"
-                variant="outline">
+                }}>
                 Quick cast
             </Button>
             <Button
+                type="button"
+                variant="outline"
                 onClick={() => {
                     setAll('0')
-                }}
-                type="button"
-                variant="outline">
+                }}>
                 Normal cast
             </Button>
         </div>
@@ -108,11 +109,11 @@ export default function HotkeysPanel() {
 
             <Accordion
                 className="space-y-2"
-                onValueChange={setOpen}
                 type="multiple"
-                value={open}>
+                value={open}
+                onValueChange={setOpen}>
                 {HOTKEY_GROUPS.map(group => (
-                    <Group group={group} key={group.label} />
+                    <Group key={group.label} group={group} />
                 ))}
             </Accordion>
         </div>

@@ -22,6 +22,7 @@ describe('the catalog', () => {
         for (const tab of TABS) {
             for (const group of tab.groups) {
                 const labels = group.fields.map(field => field.label)
+
                 expect(labels, `${tab.label} / ${group.label}`).toHaveLength(
                     new Set(labels).size
                 )
@@ -31,14 +32,20 @@ describe('the catalog', () => {
 
     it('gives every toggle a fallback League would recognise', () => {
         for (const field of fields) {
-            if (field.control.kind !== 'toggle') continue
+            if (field.control.kind !== 'toggle') {
+                continue
+            }
+
             expect(field.fallback, field.label).toMatch(/^[01]$/)
         }
     })
 
     it('gives every choice a fallback that is one of its options', () => {
         for (const field of fields) {
-            if (field.control.kind !== 'choice') continue
+            if (field.control.kind !== 'choice') {
+                continue
+            }
+
             expect(
                 field.control.options.map(option => option.value),
                 field.label
@@ -48,15 +55,22 @@ describe('the catalog', () => {
 
     it('gives every choice distinct option values', () => {
         for (const field of fields) {
-            if (field.control.kind !== 'choice') continue
+            if (field.control.kind !== 'choice') {
+                continue
+            }
+
             const values = field.control.options.map(option => option.value)
+
             expect(values, field.label).toHaveLength(new Set(values).size)
         }
     })
 
     it('gives every slider a fallback inside its own range', () => {
         for (const field of fields) {
-            if (field.control.kind !== 'slider') continue
+            if (field.control.kind !== 'slider') {
+                continue
+            }
+
             const shown = Number(field.fallback) * field.control.scale
 
             expect(Number.isFinite(shown), field.label).toBe(true)
@@ -76,6 +90,7 @@ describe('the catalog', () => {
     it('has no empty tab or group', () => {
         for (const tab of TABS) {
             expect(tab.groups.length, tab.label).toBeGreaterThan(0)
+
             for (const group of tab.groups) {
                 expect(
                     group.fields.length,
@@ -108,7 +123,10 @@ describe('the catalog against a config League wrote itself', () => {
 
     it('reads 0 or 1 wherever it shows a checkbox', () => {
         for (const { field, value } of present) {
-            if (field.control.kind !== 'toggle') continue
+            if (field.control.kind !== 'toggle') {
+                continue
+            }
+
             expect(value, `${field.label} (${refKey(field.ref)})`).toMatch(
                 /^[01]$/
             )
@@ -117,7 +135,10 @@ describe('the catalog against a config League wrote itself', () => {
 
     it('reads a number wherever it shows a slider', () => {
         for (const { field, value } of present) {
-            if (field.control.kind !== 'slider') continue
+            if (field.control.kind !== 'slider') {
+                continue
+            }
+
             expect(
                 Number.isFinite(Number(value)),
                 `${field.label} (${refKey(field.ref)})`
@@ -127,7 +148,10 @@ describe('the catalog against a config League wrote itself', () => {
 
     it('reads one of its own options wherever it shows a dropdown', () => {
         for (const { field, value } of present) {
-            if (field.control.kind !== 'choice') continue
+            if (field.control.kind !== 'choice') {
+                continue
+            }
+
             expect(
                 field.control.options.map(option => option.value),
                 `${field.label} (${refKey(field.ref)})`
@@ -144,7 +168,10 @@ describe('the catalog against a config League wrote itself', () => {
 
         for (const field of fields) {
             const where = `${field.ref.file}/${field.ref.section}`
-            if (!sections.has(where)) continue
+
+            if (!sections.has(where)) {
+                continue
+            }
 
             expect(
                 readSetting(config, field.ref),

@@ -16,8 +16,8 @@ const Group = ({ group }: { group: GroupDef }) => (
         <div className="grid grid-cols-1 gap-x-8 gap-y-0.5 md:grid-cols-2">
             {group.fields.map(field => (
                 <div
-                    className={field.wide ? 'md:col-span-2' : ''}
-                    key={`${field.ref.key}-${field.label}`}>
+                    key={`${field.ref.key}-${field.label}`}
+                    className={field.wide ? 'md:col-span-2' : ''}>
                     <SettingField field={field} />
                 </div>
             ))}
@@ -29,7 +29,7 @@ export default function SettingsEditor({ tab }: { tab: TabDef }) {
     return (
         <div className="space-y-7">
             {tab.groups.map(group => (
-                <Group group={group} key={group.label} />
+                <Group key={group.label} group={group} />
             ))}
         </div>
     )

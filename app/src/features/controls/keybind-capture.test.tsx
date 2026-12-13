@@ -8,7 +8,9 @@ afterEach(cleanup)
 
 const renderCapture = () => {
     const handlers = { onBind: vi.fn(), onCancel: vi.fn(), onUnbind: vi.fn() }
+
     render(<KeybindCapture label="Cast spell 1" {...handlers} />)
+
     return handlers
 }
 
@@ -28,6 +30,7 @@ describe('the keybind capture', () => {
 
     it('records a key press as the binding', () => {
         const { onBind } = renderCapture()
+
         fireEvent.keyDown(document, { key: 'q' })
         fireEvent.keyUp(document, { key: 'q' })
         expect(onBind).toHaveBeenCalledWith(['q'])
@@ -35,6 +38,7 @@ describe('the keybind capture', () => {
 
     it('records a click on the backdrop as a mouse binding', () => {
         const { onBind } = renderCapture()
+
         fireEvent.mouseDown(document.body, { button: 0 })
         fireEvent.mouseUp(document.body, { button: 0 })
         expect(onBind).toHaveBeenCalledWith(['Button 1'])
@@ -42,6 +46,7 @@ describe('the keybind capture', () => {
 
     it('treats a click on Unbind as unbinding, not as binding the left button', () => {
         const { onBind, onUnbind } = renderCapture()
+
         click(screen.getByRole('button', { name: 'Unbind' }))
         expect(onBind).not.toHaveBeenCalled()
         expect(onUnbind).toHaveBeenCalledOnce()
@@ -49,6 +54,7 @@ describe('the keybind capture', () => {
 
     it('treats a click on Cancel as cancelling', () => {
         const { onBind, onCancel } = renderCapture()
+
         click(screen.getByRole('button', { name: 'Cancel' }))
         expect(onBind).not.toHaveBeenCalled()
         expect(onCancel).toHaveBeenCalledOnce()
@@ -56,6 +62,7 @@ describe('the keybind capture', () => {
 
     it('closes on Escape without binding anything', () => {
         const { onBind, onCancel } = renderCapture()
+
         fireEvent.keyDown(document, { key: 'Escape' })
         expect(onCancel).toHaveBeenCalled()
         expect(onBind).not.toHaveBeenCalled()

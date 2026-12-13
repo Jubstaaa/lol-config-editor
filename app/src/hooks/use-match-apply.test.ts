@@ -23,16 +23,20 @@ const settings: PersistedSettings = { description: '', files: [] }
 
 const setup = (replies: Record<string, unknown>) => {
     const calls: string[] = []
+
     mockIPC(command => {
         calls.push(command)
+
         return replies[command]
     })
     const markLocked = vi.fn()
     const view = renderHook(() => {
         const { busy, guard } = useBusyGuard()
         const match = useMatchApply({ config: settings, guard, markLocked })
+
         return { busy, match }
     })
+
     return { calls, markLocked, view }
 }
 
@@ -77,6 +81,7 @@ describe('applying settings', () => {
             apply_and_reconnect: false,
             in_match: true,
         })
+
         act(() => {
             view.result.current.match.apply()
         })
@@ -97,6 +102,7 @@ describe('applying settings', () => {
 
     it('reports a failure and clears busy again', async () => {
         const { view } = setup({})
+
         mockIPC(() => {
             throw new Error('nope')
         })

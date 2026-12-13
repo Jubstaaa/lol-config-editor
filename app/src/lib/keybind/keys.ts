@@ -20,7 +20,10 @@ const BUTTONS: Record<number, string> = {
 
 export const tokenForKey = (key: string): string => {
     const named = NAMED[key]
-    if (named) return named
+
+    if (named) {
+        return named
+    }
 
     return key.length === 1 ? key.toLowerCase() : key
 }

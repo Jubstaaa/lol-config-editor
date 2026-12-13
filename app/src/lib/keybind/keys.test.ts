@@ -60,9 +60,11 @@ describe('the token vocabulary', () => {
     it('can name every token in a config League wrote itself', () => {
         const config = fixture as PersistedSettings
         const seen = new Set<string>()
+
         for (const { value } of allSettings(config)) {
-            for (const match of value.matchAll(/\[([^\]]*)\]/g))
+            for (const match of value.matchAll(/\[([^\]]*)\]/g)) {
                 seen.add(match[1] ?? '')
+            }
         }
 
         const named = new Set([

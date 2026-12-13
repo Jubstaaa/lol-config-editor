@@ -42,12 +42,15 @@ export function useProfiles({
 
     const save = useCallback(() => {
         guard(async () => {
-            if (!config) return
+            if (!config) {
+                return
+            }
 
             const saved = await saveProfile(
                 name || `profile-${Date.now()}`,
                 config
             )
+
             rename(saved.name)
             await reload()
             notifyDone(`Saved ${saved.name}`)
@@ -70,7 +73,11 @@ export function useProfiles({
             guard(async () => {
                 await deleteProfile(removed)
                 await reload()
-                if (removed === name) rename('')
+
+                if (removed === name) {
+                    rename('')
+                }
+
                 notifyDone(`Deleted ${removed}`)
             })
         },
