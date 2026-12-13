@@ -29,27 +29,34 @@ export default function Modal({
 }: ModalProps) {
     return (
         <Dialog
+            open
             onOpenChange={open => {
-                if (!open) onClose()
-            }}
-            open>
+                if (!open) {
+                    onClose()
+                }
+            }}>
             <DialogContent
                 className={cn(
                     'block rounded-none text-[13px] ring-0',
                     className
                 )}
+                showCloseButton={false}
                 onEscapeKeyDown={event => {
-                    if (keepOpenOnEscape) event.preventDefault()
+                    if (keepOpenOnEscape) {
+                        event.preventDefault()
+                    }
                 }}
                 onInteractOutside={event => {
                     event.preventDefault()
                 }}
                 onOpenAutoFocus={event => {
-                    if (!initialFocus?.current) return
+                    if (!initialFocus?.current) {
+                        return
+                    }
+
                     event.preventDefault()
                     initialFocus.current.focus()
-                }}
-                showCloseButton={false}>
+                }}>
                 {children}
             </DialogContent>
         </Dialog>

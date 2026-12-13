@@ -21,6 +21,7 @@ export default function App() {
     const { busy, file, guard, match, pickFolder, profiles, ready } =
         useEditorSession()
     const [tab, setTab] = useState(HOTKEYS_TAB)
+
     useUpdateCheck()
 
     const tabs = useMemo(
@@ -31,7 +32,7 @@ export default function App() {
     if (!file.config) {
         return (
             <>
-                <NoSettings busy={busy} onPick={pickFolder} ready={ready} />
+                <NoSettings busy={busy} ready={ready} onPick={pickFolder} />
                 <Toaster position="bottom-center" theme="dark" />
             </>
         )
@@ -51,9 +52,9 @@ export default function App() {
 
                 <Tabs
                     className="min-h-0 flex-1 gap-0"
-                    onValueChange={setTab}
                     orientation="vertical"
-                    value={tab}>
+                    value={tab}
+                    onValueChange={setTab}>
                     <TabNav tabs={tabs} />
 
                     <main className="min-w-0 flex-1 overflow-y-auto p-5">
@@ -64,8 +65,8 @@ export default function App() {
                         </TabsContent>
                         {TABS.map(item => (
                             <TabsContent
-                                className="text-[13px]"
                                 key={item.id}
+                                className="text-[13px]"
                                 value={item.id}>
                                 <SettingsEditor tab={item} />
                             </TabsContent>

@@ -17,8 +17,10 @@ export const SettingsProvider = SettingsContext.Provider
 
 export const useSettings = (): SettingsCommands => {
     const commands = useContext(SettingsContext)
-    if (!commands)
+
+    if (!commands) {
         throw new Error('useSettings needs a SettingsProvider above it')
+    }
 
     return commands
 }

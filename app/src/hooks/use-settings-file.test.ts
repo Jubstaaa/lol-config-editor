@@ -32,6 +32,7 @@ describe('bindChord', () => {
 
     it('unbinds the other action that already used the chord', () => {
         const taken = readSetting(config, event('evtCastSpell1'))
+
         expect(taken).toBe('[q]')
 
         const next = bindChord(config, event('evtCastSpell2'), 0, ['q'])

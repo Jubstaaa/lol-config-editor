@@ -12,7 +12,10 @@ import type {
 } from './core.types'
 
 export const getErrorMessage = (error: unknown): string => {
-    if (typeof error === 'string') return error
+    if (typeof error === 'string') {
+        return error
+    }
+
     return error instanceof Error ? error.message : String(error)
 }
 

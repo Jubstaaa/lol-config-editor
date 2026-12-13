@@ -21,7 +21,10 @@ export default function KeybindField({
 }: KeybindFieldProps) {
     const [capturing, setCapturing] = useState(false)
 
-    if (field.control.kind !== 'keybind') return null
+    if (field.control.kind !== 'keybind') {
+        return null
+    }
+
     const { slot } = field.control
 
     const chord = slotOf(value, slot)
@@ -41,11 +44,11 @@ export default function KeybindField({
                         ? 'border-gold-600/40 bg-ink-800 text-gold-300 hover:border-gold-400'
                         : 'border-ink-500 bg-ink-800/50 text-gold-500 hover:border-gold-600'
                 }`}
+                title={field.label}
+                type="button"
                 onClick={() => {
                     setCapturing(true)
-                }}
-                title={field.label}
-                type="button">
+                }}>
                 {shown || (bare ? '—' : 'Unbound')}
             </button>
 

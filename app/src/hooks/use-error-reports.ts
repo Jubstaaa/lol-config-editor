@@ -18,6 +18,7 @@ export function useErrorReports() {
 
     const toggle = () => {
         const next = !on
+
         setErrorReports(next)
             .then(() => {
                 setOn(next)

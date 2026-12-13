@@ -12,6 +12,7 @@ const offerUpdate = (found: PendingUpdate) => {
             label: 'Install',
             onClick: () => {
                 const id = toast.loading('Downloading the update…')
+
                 found
                     .install(fraction =>
                         toast.loading(
@@ -34,7 +35,9 @@ export function useUpdateCheck() {
     useEffect(() => {
         checkForUpdate()
             .then(found => {
-                if (found) offerUpdate(found)
+                if (found) {
+                    offerUpdate(found)
+                }
             })
             .catch(() => undefined)
     }, [])

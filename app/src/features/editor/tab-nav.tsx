@@ -15,8 +15,8 @@ export default function TabNav({ tabs }: { tabs: Tab[] }) {
                 variant="line">
                 {tabs.map(item => (
                     <TabsTrigger
-                        className="h-auto flex-none justify-start rounded-none border-0 border-l-2 border-transparent px-4 py-2 text-left text-[13px] font-normal text-gold-500 after:hidden hover:text-gold-300 data-active:border-gold-400 data-active:bg-ink-700 data-active:text-gold-400 group-data-[variant=line]/tabs-list:data-active:bg-ink-700"
                         key={item.id}
+                        className="h-auto flex-none justify-start rounded-none border-0 border-l-2 border-transparent px-4 py-2 text-left text-[13px] font-normal text-gold-500 after:hidden hover:text-gold-300 data-active:border-gold-400 data-active:bg-ink-700 data-active:text-gold-400 group-data-[variant=line]/tabs-list:data-active:bg-ink-700"
                         value={item.id}>
                         {item.label}
                     </TabsTrigger>

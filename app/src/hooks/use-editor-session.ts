@@ -41,7 +41,9 @@ export function useEditorSession() {
                 title: 'Select your League of Legends folder',
             })
 
-            if (typeof chosen !== 'string') return
+            if (typeof chosen !== 'string') {
+                return
+            }
 
             await open(await chooseFolder(chosen))
         })
@@ -51,7 +53,10 @@ export function useEditorSession() {
         guard(async () => {
             try {
                 const found = await findConfig()
-                if (found) await open(found)
+
+                if (found) {
+                    await open(found)
+                }
             } finally {
                 setReady(true)
             }

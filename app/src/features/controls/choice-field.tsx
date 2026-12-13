@@ -10,7 +10,10 @@ import FieldHint from './field-hint'
 export default function ChoiceField({ field, onChange, value }: FieldProps) {
     const id = useId()
 
-    if (field.control.kind !== 'choice') return null
+    if (field.control.kind !== 'choice') {
+        return null
+    }
+
     const { options } = field.control
 
     return (
@@ -23,14 +26,14 @@ export default function ChoiceField({ field, onChange, value }: FieldProps) {
             <NativeSelect
                 className="w-full"
                 id={id}
+                value={value}
                 onChange={event => {
                     onChange(event.target.value)
-                }}
-                value={value}>
+                }}>
                 {options.map(option => (
                     <NativeSelectOption
-                        className="bg-ink-800"
                         key={option.value}
+                        className="bg-ink-800"
                         value={option.value}>
                         {option.label}
                     </NativeSelectOption>

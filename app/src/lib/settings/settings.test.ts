@@ -70,6 +70,7 @@ describe('writeSetting', () => {
 
     it('inserts a key the file has never held', () => {
         const target = ref('Game.cfg', 'HUD', 'ShowFPSAndLatencyBrandNew')
+
         expect(readSetting(config, target)).toBeUndefined()
 
         expect(readSetting(writeSetting(config, target, '1'), target)).toBe('1')

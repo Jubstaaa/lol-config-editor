@@ -19,18 +19,18 @@ export default function ProfilePanel({ busy, profiles }: ProfilePanelProps) {
 
             <Input
                 aria-label="Profile name"
-                onChange={pointer => {
-                    profiles.rename(pointer.target.value)
-                }}
                 placeholder="Profile name"
                 type="text"
                 value={profiles.name}
+                onChange={pointer => {
+                    profiles.rename(pointer.target.value)
+                }}
             />
             <Button
                 disabled={busy}
-                onClick={profiles.save}
                 type="button"
-                variant="outline">
+                variant="outline"
+                onClick={profiles.save}>
                 Save current settings
             </Button>
 
@@ -38,9 +38,9 @@ export default function ProfilePanel({ busy, profiles }: ProfilePanelProps) {
                 <ProfileList
                     active={profiles.name}
                     busy={busy}
+                    profiles={profiles.list}
                     onDelete={profiles.remove}
                     onLoad={profiles.select}
-                    profiles={profiles.list}
                 />
             </div>
         </aside>

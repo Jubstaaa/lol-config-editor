@@ -46,6 +46,7 @@ export function useAccounts(guard: Guard, closeMenu: () => void) {
         const stop = listen<string>('account-switch-progress', event => {
             notifyProgress(event.payload)
         })
+
         return () =>
             void stop.then(unlisten => {
                 unlisten()

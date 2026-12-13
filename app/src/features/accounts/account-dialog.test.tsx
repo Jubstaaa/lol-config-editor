@@ -27,6 +27,7 @@ describe('the account dialog', () => {
 
     it('cancels on Escape', () => {
         const props = handlers()
+
         render(<AccountDialog account={null} busy={false} {...props} />)
         fireEvent.keyDown(document.activeElement ?? document.body, {
             key: 'Escape',

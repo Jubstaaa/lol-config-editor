@@ -16,7 +16,9 @@ vi.mock('sonner', () => ({
 describe('the busy guard', () => {
     it('refuses a second action while the first is running', async () => {
         const view = renderHook(() => useBusyGuard())
+
         let finish = () => {}
+
         const first = vi.fn(
             () =>
                 new Promise<void>(resolve => {
@@ -26,6 +28,7 @@ describe('the busy guard', () => {
         const second = vi.fn(() => Promise.resolve())
 
         let accepted: boolean[] = []
+
         act(() => {
             accepted = [
                 view.result.current.guard(first),

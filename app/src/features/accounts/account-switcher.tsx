@@ -45,7 +45,7 @@ export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
 
     return (
         <>
-            <Popover onOpenChange={setOpen} open={open}>
+            <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
                         className="max-w-56 gap-2 border-gold-600/40"
@@ -77,12 +77,12 @@ export default function AccountSwitcher({ busy, guard }: AccountSwitcherProps) {
                         <Button
                             className="w-full"
                             disabled={busy}
+                            type="button"
+                            variant="outline"
                             onClick={() => {
                                 setOpen(false)
                                 setDialog({ account: null })
-                            }}
-                            type="button"
-                            variant="outline">
+                            }}>
                             Add signed-in account
                         </Button>
                         <div className="flex items-center gap-2">

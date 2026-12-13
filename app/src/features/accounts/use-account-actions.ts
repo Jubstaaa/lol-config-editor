@@ -51,10 +51,12 @@ export function useAccountActions({
                 closeMenu()
                 notifyProgress(`Switching to ${accountName(account)}`)
                 const result = await switchAccount(account.id)
+
                 await reload()
 
                 if (result.signedIn) {
                     notifyDone(`Signed in as ${accountName(result.account)}`)
+
                     return
                 }
 
@@ -90,6 +92,7 @@ export function useAccountActions({
         (edit: AccountEdit) => {
             guard(async () => {
                 const saved = await updateAccount(edit)
+
                 await reload()
                 setDialog(null)
                 notifyDone(`Saved ${accountName(saved)}`)
@@ -144,6 +147,7 @@ function useSaveSession({
             const persist = async (allowPlain: boolean, note: string) => {
                 notifyProgress(progress)
                 const saved = await save(allowPlain)
+
                 await reload()
                 setDialog(null)
                 notifyDone(`${done(saved)}${note}`)
@@ -151,6 +155,7 @@ function useSaveSession({
 
             guard(async () => {
                 const storage = await readSessionStorage()
+
                 if (storage !== 'refused') {
                     await persist(
                         false,
@@ -158,8 +163,10 @@ function useSaveSession({
                             ? ', unencrypted: this system has no keychain'
                             : ''
                     )
+
                     return
                 }
+
                 toast.warning(
                     'Windows Credential Manager refused to store the encryption key, so the session was not saved. Save it unencrypted, readable only by your Windows user?',
                     {

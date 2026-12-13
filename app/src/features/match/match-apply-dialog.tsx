@@ -33,8 +33,8 @@ export default function MatchApplyDialog({
             <div className="space-y-2">
                 <Button
                     className="w-full flex-col items-start gap-0 py-2 text-left whitespace-normal"
-                    onClick={onReconnect}
-                    type="button">
+                    type="button"
+                    onClick={onReconnect}>
                     <span className="block font-semibold">
                         Apply now and reconnect
                     </span>
@@ -45,9 +45,9 @@ export default function MatchApplyDialog({
                 </Button>
                 <Button
                     className="w-full flex-col items-start gap-0 py-2 text-left whitespace-normal"
-                    onClick={onAfterMatch}
                     type="button"
-                    variant="outline">
+                    variant="outline"
+                    onClick={onAfterMatch}>
                     <span className="block font-semibold">
                         Apply after the match
                     </span>
@@ -60,10 +60,10 @@ export default function MatchApplyDialog({
 
             <div className="flex justify-end pt-1">
                 <Button
-                    onClick={onCancel}
                     ref={cancel}
                     type="button"
-                    variant="secondary">
+                    variant="secondary"
+                    onClick={onCancel}>
                     Cancel
                 </Button>
             </div>

@@ -5,8 +5,15 @@ export const accountName = (account: Account): string =>
 
 export const accountDetail = (account: Account): string => {
     const parts: string[] = []
-    if (account.label.trim() && account.riotId) parts.push(account.riotId)
-    if (account.region) parts.push(account.region)
+
+    if (account.label.trim() && account.riotId) {
+        parts.push(account.riotId)
+    }
+
+    if (account.region) {
+        parts.push(account.region)
+    }
+
     return parts.join(' · ')
 }
 

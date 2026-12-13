@@ -30,14 +30,14 @@ export default function AccountList({
             ) : (
                 <ul className="max-h-80 divide-y divide-gold-600/15 overflow-y-auto">
                     {accounts.map(account => (
-                        <li className="flex items-center" key={account.id}>
+                        <li key={account.id} className="flex items-center">
                             <button
                                 className="min-w-0 flex-1 px-3 py-2 text-left hover:bg-ink-700/60 disabled:opacity-50"
                                 disabled={busy}
+                                type="button"
                                 onClick={() => {
                                     onSwitch(account)
-                                }}
-                                type="button">
+                                }}>
                                 <span
                                     className={`block truncate ${
                                         account.id === activeId
@@ -53,12 +53,12 @@ export default function AccountList({
                             <Button
                                 aria-label={`Edit ${accountName(account)}`}
                                 disabled={busy}
-                                onClick={() => {
-                                    onEdit(account)
-                                }}
                                 size="icon"
                                 type="button"
-                                variant="ghost">
+                                variant="ghost"
+                                onClick={() => {
+                                    onEdit(account)
+                                }}>
                                 <Pencil className="size-3.5" />
                             </Button>
                         </li>

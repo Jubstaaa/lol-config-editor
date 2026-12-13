@@ -30,8 +30,13 @@ export const slotOf = (value: string, slot: number): Chord =>
 
 export const withSlot = (value: string, slot: number, chord: Chord): string => {
     const binding = parseBinding(value)
-    while (binding.length <= slot) binding.push([])
+
+    while (binding.length <= slot) {
+        binding.push([])
+    }
+
     binding[slot] = chord
+
     return formatBinding(binding)
 }
 
@@ -57,10 +62,14 @@ export const findConflicts = (
     chord: Chord,
     exclude: SettingRef
 ): Conflict[] => {
-    if (isUnbound(chord)) return []
+    if (isUnbound(chord)) {
+        return []
+    }
 
     return allSettings(config).flatMap(({ ref, value }) => {
-        if (!ref.key.startsWith('evt') || refsEqual(ref, exclude)) return []
+        if (!ref.key.startsWith('evt') || refsEqual(ref, exclude)) {
+            return []
+        }
 
         return parseBinding(value).flatMap((other, slot) =>
             chordsEqual(other, chord) ? [{ ref, slot }] : []

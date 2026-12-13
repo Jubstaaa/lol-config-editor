@@ -23,33 +23,33 @@ export default function AccountActions({
         <div className="flex flex-wrap gap-2">
             <Button
                 disabled={busy}
-                onClick={() => {
-                    onRecapture(account.id)
-                }}
                 title="Save the Riot Client session again — sign in to this account first"
                 type="button"
-                variant="outline">
+                variant="outline"
+                onClick={() => {
+                    onRecapture(account.id)
+                }}>
                 Re-capture session
             </Button>
             {confirmDelete ? (
                 <Button
                     disabled={busy}
+                    type="button"
+                    variant="destructive"
                     onClick={() => {
                         onDelete(account.id)
-                    }}
-                    type="button"
-                    variant="destructive">
+                    }}>
                     Really delete?
                 </Button>
             ) : (
                 <Button
                     className="hover:border-danger-400/60 hover:text-danger-400"
                     disabled={busy}
+                    type="button"
+                    variant="secondary"
                     onClick={() => {
                         setConfirmDelete(true)
-                    }}
-                    type="button"
-                    variant="secondary">
+                    }}>
                     Delete
                 </Button>
             )}

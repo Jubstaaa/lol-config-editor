@@ -15,6 +15,7 @@ export default function SettingField({ bare, field }: SettingFieldProps) {
     const { bind, set, valueOf } = useSettings()
 
     const value = valueOf(field)
+
     const handleChange = (next: string) => {
         set(field.ref, next)
     }
@@ -24,8 +25,8 @@ export default function SettingField({ bare, field }: SettingFieldProps) {
             return (
                 <ChoiceField
                     field={field}
-                    onChange={handleChange}
                     value={value}
+                    onChange={handleChange}
                 />
             )
         case 'keybind':
@@ -33,6 +34,7 @@ export default function SettingField({ bare, field }: SettingFieldProps) {
                 <KeybindField
                     bare={bare}
                     field={field}
+                    value={value}
                     onBind={chord => {
                         bind(
                             field.ref,
@@ -43,23 +45,22 @@ export default function SettingField({ bare, field }: SettingFieldProps) {
                         )
                     }}
                     onChange={handleChange}
-                    value={value}
                 />
             )
         case 'slider':
             return (
                 <SliderField
                     field={field}
-                    onChange={handleChange}
                     value={value}
+                    onChange={handleChange}
                 />
             )
         case 'toggle':
             return (
                 <ToggleField
                     field={field}
-                    onChange={handleChange}
                     value={value}
+                    onChange={handleChange}
                 />
             )
     }

@@ -86,9 +86,12 @@ export function useSettingsFile(guard: Guard): SettingsFile {
 
     const toggleLock = useCallback(() => {
         guard(async () => {
-            if (!located) return
+            if (!located) {
+                return
+            }
 
             const locked = await setLock(!located.locked)
+
             setLocated({ ...located, locked })
             notifyDone(
                 locked

@@ -27,6 +27,7 @@ const audit = async () => {
     const result = await axe.run(document.body, {
         rules: { 'color-contrast': { enabled: false } },
     })
+
     return result.violations.map(
         violation =>
             `${violation.id}: ${violation.nodes.map(node => node.target).join(' | ')}`
