@@ -7,7 +7,7 @@ use crate::atomic;
 
 type Answer<T> = Result<T, String>;
 
-const DSN: Option<&str> = option_env!("GLITCHTIP_DSN");
+const DSN: Option<&str> = option_env!("SENTRY_DSN");
 
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]

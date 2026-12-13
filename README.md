@@ -109,7 +109,7 @@ holds the error, where in the code it happened, and the app, Windows and
 webview versions. It never holds account names, sessions, settings, your user
 name or your home folder path, breadcrumbs or a memory dump;
 `app/src-tauri/src/reporting.rs` removes them before anything is sent. Builds
-without the `GLITCHTIP_DSN` variable, such as your own, have no address to send
+without the `SENTRY_DSN` variable, such as your own, have no address to send
 to.
 
 ## Development
@@ -128,9 +128,11 @@ docker compose run --rm dev bun run verify
 
 A Windows binary cannot run in the Linux container, so `cargo test` runs in the `rust (Windows)` CI job and on a Windows host. The Rust tests work on temporary folders, so they need no League install. `bun run build:exe` builds a standalone exe without the installer. To try a branch on a real Windows install, download the unsigned exe that the same job attaches to every CI run as an artifact for a week.
 
+Pull requests are welcome; for anything bigger than a small fix, open an issue first. Keep code that can be tested without League in `app/src/lib/`, with tests beside it, and say in the pull request what you tested on Windows and how. Changes that read game memory, automate gameplay or send anything off the machine are not accepted, because they put players' accounts at risk. Contributions are released under the [MIT License](LICENSE).
+
 ## Deployment
 
-Updates are signed with the project's own key, from the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Releases come from release-please: merging its release pull request sets the version in `app/package.json` (which `tauri.conf.json` reads), `Cargo.toml` and `Cargo.lock` (`release-please-config.json`), writes `app/CHANGELOG.md` and opens a draft release with its tag. The tag runs `release.yml`, which builds the draft's installer and portable exe from one compilation and then publishes it with `latest.json`, which installed copies read for updates.
+Updates are signed with the project's own key, from the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Releases come from release-please: merging its release pull request sets the version in `app/package.json` (which `tauri.conf.json` reads), `Cargo.toml` and `Cargo.lock` (`release-please-config.json`), writes `app/CHANGELOG.md` and opens a draft release with its tag. release-please runs as the `release` job of `ci.yml` once `check` passed, so a tag exists only for a checked commit. The tag runs `release.yml`, which builds the draft's installer and portable exe from one compilation and then publishes it with `latest.json`, which installed copies read for updates.
 
 ## License
 
