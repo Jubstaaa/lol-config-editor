@@ -7,32 +7,15 @@ on:
 permissions: {}
 
 jobs:
-  ci:
-    name: CI passed on this commit
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      checks: read
-    steps:
-      - uses: lewagon/wait-on-check-action@369769072fe522a3a8a85c03c96af1e5242a1994 # v1.9.1
-        with:
-          ref: ${{ github.sha }}
-          check-name: check
-          repo-token: ${{ github.token }}
-          allowed-conclusions: success
-          wait-interval: 20
-          checks-discovery-timeout: 900
-
   release:
     name: Windows x64
-    needs: ci
     permissions:
       contents: write
     uses: Jubstaaa/deploy-actions/.github/workflows/tauri-release.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
     with:
       app-name: LoL Config Editor
-      runs-on: windows-latest
-      env: GLITCHTIP_DSN=${{ vars.GLITCHTIP_DSN }}
+      runs-on: windows-2025
+      env: SENTRY_DSN=${{ vars.SENTRY_DSN }}
       after-build: |
         shopt -s nullglob
         found=(app/src-tauri/target/release/*.exe)

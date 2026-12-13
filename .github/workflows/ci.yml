@@ -21,7 +21,7 @@ jobs:
 
     rust:
         name: rust (Windows)
-        runs-on: windows-latest
+        runs-on: windows-2025
         timeout-minutes: 45
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,18 +33,24 @@ jobs:
             - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version-file: .node-version
-            - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+            - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
               with:
-                  toolchain: stable
-                  components: clippy, rustfmt
-            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-              with:
-                  workspaces: app/src-tauri
-                  shared-key: windows-release
-                  save-if: ${{ github.ref == 'refs/heads/main' }}
+                  cache-workspaces: app/src-tauri
+                  cache-shared-key: windows-release
+                  cache-save-if: ${{ github.ref == 'refs/heads/main' }}
+                  override: false
+            - run: cargo fmt --check
+              working-directory: app/src-tauri
             - run: bun install --frozen-lockfile
               working-directory: app
-            - name: Build the exe, with the frontend that tauri::generate_context! embeds
+            - name: Build the frontend that tauri::generate_context! embeds
+              run: bun run build
+              working-directory: app
+            - run: cargo clippy --all-targets --locked -- -D warnings
+              working-directory: app/src-tauri
+            - run: cargo test --locked
+              working-directory: app/src-tauri
+            - name: Build the exe
               run: bun run build:exe
               working-directory: app
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -53,12 +59,6 @@ jobs:
                   path: app/src-tauri/target/release/*.exe
                   if-no-files-found: error
                   retention-days: 7
-            - run: cargo fmt --check
-              working-directory: app/src-tauri
-            - run: cargo clippy --all-targets --locked -- -D warnings
-              working-directory: app/src-tauri
-            - run: cargo test --locked
-              working-directory: app/src-tauri
 
     audit:
         runs-on: ubuntu-latest
@@ -82,3 +82,17 @@ jobs:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
                   jobs: ${{ toJSON(needs) }}
+
+    release:
+        needs: check
+        if: ${{ github.event_name == 'push' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: write
+            pull-requests: write
+        steps:
+            - uses: Jubstaaa/deploy-actions/release-please@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+              with:
+                  client-id: ${{ vars.APP_CLIENT_ID }}
+                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
