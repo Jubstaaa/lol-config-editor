@@ -132,7 +132,7 @@ Pull requests are welcome; for anything bigger than a small fix, open an issue f
 
 ## Deployment
 
-Updates are signed with the project's own key, from the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Releases come from release-please: merging its release pull request sets the version in `app/package.json` (which `tauri.conf.json` reads), `Cargo.toml` and `Cargo.lock` (`release-please-config.json`), writes `app/CHANGELOG.md` and opens a draft release with its tag. release-please runs as the `release` job of `ci.yml` once `check` passed, so a tag exists only for a checked commit. The tag runs `release.yml`, which builds the draft's installer and portable exe from one compilation and then publishes it with `latest.json`, which installed copies read for updates.
+Updates are signed with the project's own key, the `TAURI_SIGNING_PRIVATE_KEY` secret of the `release` environment, which only `v*` tags can use. Releases come from release-please: merging its release pull request sets the version in `app/package.json` (which `tauri.conf.json` reads), `Cargo.toml` and `Cargo.lock` (`release-please-config.json`), writes `app/CHANGELOG.md` and opens a draft release with its tag. release-please runs as the `release` job of `ci.yml` once `check` passed, so a tag exists only for a checked commit. The tag runs `release.yml`, which builds the draft's installer and portable exe from one compilation and then publishes it with `latest.json`, which installed copies read for updates.
 
 ## License
 
