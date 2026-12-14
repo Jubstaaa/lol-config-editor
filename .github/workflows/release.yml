@@ -11,8 +11,9 @@ jobs:
     name: Windows x64
     permissions:
       contents: write
-    uses: Jubstaaa/deploy-actions/.github/workflows/tauri-release.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+    uses: Jubstaaa/deploy-actions/.github/workflows/tauri-release.yml@aa0ab520c9ea1c228921a6b1c41ef158a1f8f044 # v8.6.0
     with:
+      environment: release
       app-name: LoL Config Editor
       runs-on: windows-2025
       env: SENTRY_DSN=${{ vars.SENTRY_DSN }}
@@ -25,4 +26,3 @@ jobs:
         gh release upload "$TAG" "$portable" --clobber --repo "$GITHUB_REPOSITORY"
     secrets:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
