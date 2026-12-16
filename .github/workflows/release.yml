@@ -11,7 +11,7 @@ jobs:
     name: Windows x64
     permissions:
       contents: write
-    uses: Jubstaaa/deploy-actions/.github/workflows/tauri-release.yml@aa0ab520c9ea1c228921a6b1c41ef158a1f8f044 # v8.6.0
+    uses: Jubstaaa/deploy-actions/.github/workflows/tauri-release.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
     with:
       environment: release
       app-name: LoL Config Editor
