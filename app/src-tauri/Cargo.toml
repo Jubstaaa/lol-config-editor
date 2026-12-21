@@ -29,5 +29,5 @@ keyring-core = "1.1.0"
 sysinfo = { version = "0.40.4", default-features = false, features = ["system"] }
 sentry = { version = "0.49", default-features = false, features = ["backtrace", "contexts", "panic", "reqwest", "rustls"] }
 tauri-plugin-sentry = { version = "0.9", default-features = false }
-dirs = "6"
+dirs = "7"
 windows-native-keyring-store = "1.1.0"
