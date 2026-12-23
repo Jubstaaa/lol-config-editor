@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.3](https://github.com/Jubstaaa/lol-config-editor/compare/v3.0.2...v3.0.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update non-major dependencies to v1.0.230 ([#119](https://github.com/Jubstaaa/lol-config-editor/issues/119)) ([58e6711](https://github.com/Jubstaaa/lol-config-editor/commit/58e6711616c8cfee03af2f03287619599aa7cc38))
+* **deps:** update rust crate sysinfo to v0.40.5 ([#112](https://github.com/Jubstaaa/lol-config-editor/issues/112)) ([787a7d7](https://github.com/Jubstaaa/lol-config-editor/commit/787a7d7d921542ab586373400e098c1958ea71db))
+
 ## [3.0.2](https://github.com/Jubstaaa/lol-config-editor/compare/v3.0.1...v3.0.2) (2026-12-13)
 
 
